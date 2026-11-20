@@ -94,6 +94,10 @@ lane :metadata do |options|
     app_identifier: app_id,
     platform: platform,
     app_version: marketing_version,
+    # Dossiers propres à une plateforme si besoin (ex. Apple TV : ses captures, et pas de
+    # « Quoi de neuf » pour sa première version). Par défaut : metadata/ et screenshots/.
+    metadata_path: File.expand_path(ENV.fetch("APP_METADATA_PATH", "metadata")),
+    screenshots_path: File.expand_path(ENV.fetch("APP_SCREENSHOTS_PATH", "screenshots")),
     skip_binary_upload: true,
     skip_screenshots: options[:screenshots].to_s != "true",
     overwrite_screenshots: true,

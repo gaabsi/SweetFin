@@ -106,6 +106,8 @@ fastlane/report.xml
 fastlane/README.md
 fastlane/metadata/review_information/
 fastlane/screenshots/
+fastlane/screenshots-tvos/
+fastlane/metadata-tvos/
 fastlane/metadata/copyright.txt
 *.ipa
 *.app.dSYM.zip
