@@ -6,18 +6,18 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import SwiftUI
 
 struct PlayedIndicator: View {
 
-    @Default(.accentColor)
-    private var accentColor
+    /// SweetFin : taille sur une affiche, partagée par toutes les affiches (même coche partout).
+    static let posterSize: CGFloat = UIDevice.isTV ? 45 : 25
 
     var body: some View {
         Image(systemName: "checkmark.circle.fill")
             .resizable()
             .symbolRenderingMode(.palette)
-            .foregroundStyle(accentColor.overlayColor, accentColor)
+            // SweetFin : couleur d'état (règle de `Design.Palette`), ❌ l'accent du thème.
+            .foregroundStyle(Design.Palette.onState, Design.Palette.state)
     }
 }

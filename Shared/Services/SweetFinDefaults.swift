@@ -122,12 +122,21 @@ extension Defaults.Keys {
             // SweetFin : sections optionnelles de l'Accueil (la media bar et « Continuer
             // de regarder » sont imposées). Anciens noms de clé gardés : un compte retrouve
             // son choix.
-            static var showLibraries: Key<Bool> {
+            /// Rangée sous la media bar. `nil` : jamais choisi, voir `HomeTopRow.current`.
+            static var topRow: Key<HomeTopRow?> {
+                UserKey("homeTopRow", default: nil)
+            }
+
+            /// Ancien interrupteur « Mes médias », lu seulement pour reprendre le choix
+            /// d'un compte (`HomeTopRow.current`).
+            static var legacyShowLibraries: Key<Bool> {
                 UserKey("homeShowLibraries", default: true)
             }
 
+            /// Désactivé par défaut depuis la 1.2 (choix de design). Place réservée aux
+            /// recommandations.
             static var showRecentlyAdded: Key<Bool> {
-                UserKey("showRecentlyAdded", default: true)
+                UserKey("showRecentlyAdded", default: false)
             }
 
             /// Ancienneté maximale, en jours, d'un média d'« Ajoutés récemment »

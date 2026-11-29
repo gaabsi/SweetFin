@@ -16,19 +16,10 @@ extension ItemView {
         let item: BaseItemDto
 
         var body: some View {
+            // SweetFin (review 1.2, 2026-11-27) : seulement ce que le bloc « infos » de la fiche
+            // n'a pas. ❌ Genre et note ici : en double avec le bloc, et la note en deux formats
+            // (« ★ 8,1 » ici, « ★ 81 % » dans Notes, étoile grise contre cyan).
             DotHStack {
-                if let firstGenre = item.genres?.first {
-                    Text(firstGenre)
-                }
-
-                // La note se lit mieux ici, à côté du genre, qu'en bas de fiche.
-                if let rating = item.communityRating {
-                    Label(
-                        rating.formatted(.number.precision(.fractionLength(1))),
-                        systemImage: "star.fill"
-                    )
-                }
-
                 if let premiereYear = item.premiereDateYear {
                     Text(premiereYear)
                 }

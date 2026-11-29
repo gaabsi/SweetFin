@@ -9,27 +9,17 @@
 import Defaults
 import SwiftUI
 
-// `internal` et non `private` : le bouton de note EnhancedFin le repose avec la
-// couleur de la note en cours, que `ItemActionButton.activeColor` ne peut pas
-// connaître puisqu'elle est statique sur le cas de l'enum.
+// SweetFin : tuile neutre quel que soit l'état ; ❌ `ItemActionButton.activeColor` (une
+// couleur par bouton) supprimé, l'état se lit à l'icône.
 struct ItemActionButtonLabelStyle: LabelStyle {
-
-    @Environment(\.isSelected)
-    private var isSelected
-
-    var activeColor: Color?
 
     private var iconSize: CGFloat {
         UIDevice.isTV ? 40 : 24
     }
 
-    private var tint: Color {
-        guard isSelected, let activeColor else {
-            return .gray.opacity(0.15)
-        }
-
-        return activeColor
-    }
+    /// SweetFin : même tuile allumé ou éteint ; l'état se lit à l'icône (`ItemStateSymbols`).
+    /// ❌ Tuile à la couleur de la note / de l'action (vert, cyan, violet).
+    private let tint = Color.gray.opacity(0.15)
 
     func makeBody(configuration: Configuration) -> some View {
         Label(configuration)
@@ -160,7 +150,7 @@ struct ItemActionButtons: View {
             HStack(alignment: .center, spacing: UIDevice.isTV ? 24 : 8) {
                 ForEach(buttons) { button in
                     Self.view(for: button)
-                        .labelStyle(ItemActionButtonLabelStyle(activeColor: button.activeColor))
+                        .labelStyle(ItemActionButtonLabelStyle())
                         .focused(focusedButton, equals: button.id)
                 }
 

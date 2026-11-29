@@ -12,6 +12,10 @@ import Foundation
 enum HomeStrings {
 
     static let myMedia = String(localized: "My Media", table: "SweetFin")
+    static let myList = String(localized: "My List", table: "SweetFin")
+    static let hidden = String(localized: "Hidden", table: "SweetFin")
+    /// Réglage de la rangée sous la media bar (`HomeTopRow`).
+    static let topRow = String(localized: "Top Row", table: "SweetFin")
     static let continueWatching = String(localized: "Continue Watching", table: "SweetFin")
     static let recentlyAdded = String(localized: "Recently Added", table: "SweetFin")
     static let recentlyAddedDays = String(localized: "Added in the last", table: "SweetFin")

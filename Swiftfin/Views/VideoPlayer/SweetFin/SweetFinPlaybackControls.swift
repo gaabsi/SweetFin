@@ -26,6 +26,9 @@ struct SweetFinPlaybackControls: View {
     @Environment(\.safeAreaInsets)
     private var safeAreaInsets
 
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
+
     @EnvironmentObject
     private var containerState: VideoPlayerContainerState
     @EnvironmentObject
@@ -68,8 +71,8 @@ struct SweetFinPlaybackControls: View {
         }
         .modifier(VideoPlayer.KeyCommandsModifier())
         .animation(.linear(duration: 0.1), value: isScrubbing)
-        .animation(.bouncy(duration: 0.4), value: containerState.isPresentingSupplement)
-        .animation(.bouncy(duration: 0.25), value: isPresentingOverlay)
+        .animation(Design.Motion.presence(containerState.isPresentingSupplement, reduceMotion: reduceMotion), value: containerState.isPresentingSupplement)
+        .animation(Design.Motion.presence(isPresentingOverlay, reduceMotion: reduceMotion), value: isPresentingOverlay)
         .disabled(manager.error != nil)
     }
 

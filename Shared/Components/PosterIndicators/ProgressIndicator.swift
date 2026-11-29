@@ -6,26 +6,22 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import SwiftUI
 
 struct ProgressIndicator: View {
-
-    @Default(.accentColor)
-    private var accentColor
 
     // SweetFin : optionnel — `nil` ne garde que la barre (rail de reprise).
     let title: String?
     let progress: Double
     let posterDisplayType: PosterDisplayType
 
+    /// SweetFin : la barre d'état commune (`StateProgressBar`), plus une barre à l'accent.
     @ViewBuilder
     private var compactView: some View {
-        Rectangle()
-            .fill(accentColor)
-            .scaleEffect(x: progress, y: 1, anchor: .leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 6)
+        // Hauteur bornée (barre + ombre) : empilée sous le calque des indicateurs, elle
+        // en prendrait sinon la moitié.
+        StateProgressBar(progress: progress)
+            .frame(height: 20)
     }
 
     @ViewBuilder
@@ -40,7 +36,8 @@ struct ProgressIndicator: View {
 
             ProgressView(value: progress)
                 .progressViewStyle(.playback)
-                .foregroundStyle(accentColor)
+                // SweetFin : couleur d'état, pas l'accent (règle de `Design.Palette`).
+                .foregroundStyle(Design.Palette.state)
                 .frame(height: 6)
         }
         .padding(.bottom, 5)

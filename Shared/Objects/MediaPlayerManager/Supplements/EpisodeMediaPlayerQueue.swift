@@ -410,6 +410,13 @@ extension EpisodeMediaPlayerQueue {
 
             let action: (BaseItemDto) -> Void
 
+            /// L'épisode en lecture dans la saison affichée, `nil` si on regarde une autre saison.
+            private var currentEpisodeID: String? {
+                selectionViewModel.elements
+                    .first { EpisodeMediaPlayerQueue.isCurrent($0, playing: manager.item) }?
+                    .id
+            }
+
             @ViewBuilder
             private var contentView: some View {
                 #if os(tvOS)
@@ -434,6 +441,9 @@ extension EpisodeMediaPlayerQueue {
                         action(item)
                     }
                 }
+                // SweetFin : ouvert sur l'épisode en cours. ❌ Toujours sur l'épisode 1 : 21
+                // vignettes à faire défiler pour retrouver l'E22 (review 2026-11-28).
+                .initialElement(id: currentEpisodeID)
                 .clipsToBounds(false)
                 .insets(horizontal: max(safeAreaInsets.leading, safeAreaInsets.trailing) + EdgeInsets.edgePadding)
                 .itemSpacing(EdgeInsets.edgePadding / 2)

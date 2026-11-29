@@ -16,8 +16,10 @@ import SwiftUI
 
 enum SweetFinPlayer {
 
-    /// Le titre, comme sur le web : « Série - S1:E1 - Titre (année) » pour un épisode,
-    /// « Titre (année) » sinon.
+    /// Le titre : « S1:E1 · Titre » pour un épisode (séparateur de « Continuer de regarder »),
+    /// « Titre (année) » sinon. ❌ « Série - S1:E1 - Titre (année) » du web : sur iPhone la
+    /// série mangeait la ligne et coupait le titre de l'épisode, seule info nouvelle — la
+    /// série, on sait ce qu'on regarde.
     ///
     /// Parametres :
     /// - item (BaseItemDto) : l'item en lecture
@@ -25,12 +27,14 @@ enum SweetFinPlayer {
     /// Output :
     /// - title (String) : le titre à afficher
     static func title(of item: BaseItemDto) -> String {
-        let parts = [item.seriesName, item.seasonEpisodeLabel, item.displayTitle].compactMap(\.self)
-        let title = parts.joined(separator: " - ")
+        if let episode = item.seasonEpisodeLabel {
+            // « Épisode 22 » de TMDB ne dirait rien de plus que « S1:E22 ».
+            return item.hasPlaceholderEpisodeTitle ? episode : "\(episode) · \(item.displayTitle)"
+        }
 
-        guard let year = item.productionYear else { return title }
+        guard let year = item.productionYear else { return item.displayTitle }
 
-        return "\(title) (\(year))"
+        return "\(item.displayTitle) (\(year))"
     }
 }
 
@@ -143,10 +147,10 @@ struct EpisodesButton: View {
 
 /// L'engrenage : un seul menu pour tous les réglages de lecture (iPhone et tvOS).
 ///
-/// - qualité : **affichée, pas modifiable**, c'est l'admin qui décide ;
-/// - vitesse ;
+/// - sous-titres : grisés seulement sans aucune piste (« Aucun » reste un choix) ;
 /// - langue : grisée quand il n'y a qu'une piste, rien à choisir ;
-/// - sous-titres : grisés seulement sans aucune piste (« Aucun » reste un choix).
+/// - vitesse ;
+/// - qualité : **affichée, pas modifiable** (ligne grisée), c'est l'admin qui décide.
 ///
 /// Un menu du fork plutôt que les boutons d'upstream (`Audio`, `Subtitles`,
 /// `PlaybackRateMenu`) : pensés pour la barre, ils ouvrent chacun leur propre menu.
@@ -240,6 +244,50 @@ struct SettingsMenu: View {
 
     var body: some View {
         Menu {
+            // Ordre = fréquence d'usage. Sur iPhone le menu s'ouvre vers le haut et iOS place
+            // le **premier** élément au plus près du pouce : les sous-titres. Sur tvOS, ils
+            // arrivent en tête, là où commence le focus. ❌ Qualité en premier : la seule ligne
+            // non modifiable prenait la meilleure place.
+            Picker(selection: $playbackItem.selectedSubtitleStreamIndex) {
+                Text(L10n.none)
+                    .tag(MediaStream.none.index as Int?)
+
+                ForEach(visibleSubtitleStreams, id: \.index) { stream in
+                    Text(MediaTrackFilter.label(of: stream, among: playbackItem.subtitleStreams))
+                        .tag(stream.index as Int?)
+                }
+            } label: {
+                Text(L10n.subtitles)
+                Text(subtitleTitle)
+            }
+            .pickerStyle(.menu)
+            // Grisé seulement sans aucune piste proposée : avec une seule, « Aucun » reste
+            // un choix (activer ou couper les sous-titres).
+            .disabled(visibleSubtitleStreams.isEmpty)
+
+            Picker(selection: $playbackItem.selectedAudioStreamIndex) {
+                ForEach(visibleAudioStreams, id: \.index) { stream in
+                    Text(MediaTrackFilter.label(of: stream, among: playbackItem.audioStreams))
+                        .tag(stream.index as Int?)
+                }
+            } label: {
+                Text(PlayerStrings.language)
+                Text(audioTitle)
+            }
+            .pickerStyle(.menu)
+            .disabled(visibleAudioStreams.count <= 1)
+
+            Picker(selection: $manager.rate) {
+                ForEach(rates, id: \.self) { rate in
+                    Text(rate, format: .playbackRate)
+                        .tag(rate)
+                }
+            } label: {
+                Text(L10n.playbackSpeed)
+                Text(manager.rate, format: .playbackRate)
+            }
+            .pickerStyle(.menu)
+
             // Plusieurs versions (un film en plusieurs fichiers, plusieurs qualités) : on
             // choisit, la lecture reprend au même endroit.
             if let versions = playbackItem.baseItem.mediaSources, versions.count > 1 {
@@ -260,50 +308,14 @@ struct SettingsMenu: View {
                 }
                 .pickerStyle(.menu)
             } else {
-                Section(L10n.playbackQuality) {
+                // Une info, pas un réglage : même ligne que les autres (titre + valeur), grisée.
+                // ❌ `Section` : la valeur en gros texte blanc passait pour un bouton.
+                Button {} label: {
+                    Text(L10n.playbackQuality)
                     Text(quality)
                 }
+                .disabled(true)
             }
-
-            Picker(selection: $manager.rate) {
-                ForEach(rates, id: \.self) { rate in
-                    Text(rate, format: .playbackRate)
-                        .tag(rate)
-                }
-            } label: {
-                Text(L10n.playbackSpeed)
-                Text(manager.rate, format: .playbackRate)
-            }
-            .pickerStyle(.menu)
-
-            Picker(selection: $playbackItem.selectedAudioStreamIndex) {
-                ForEach(visibleAudioStreams, id: \.index) { stream in
-                    Text(MediaTrackFilter.label(of: stream, among: playbackItem.audioStreams))
-                        .tag(stream.index as Int?)
-                }
-            } label: {
-                Text(PlayerStrings.language)
-                Text(audioTitle)
-            }
-            .pickerStyle(.menu)
-            .disabled(visibleAudioStreams.count <= 1)
-
-            Picker(selection: $playbackItem.selectedSubtitleStreamIndex) {
-                Text(L10n.none)
-                    .tag(MediaStream.none.index as Int?)
-
-                ForEach(visibleSubtitleStreams, id: \.index) { stream in
-                    Text(MediaTrackFilter.label(of: stream, among: playbackItem.subtitleStreams))
-                        .tag(stream.index as Int?)
-                }
-            } label: {
-                Text(L10n.subtitles)
-                Text(subtitleTitle)
-            }
-            .pickerStyle(.menu)
-            // Grisé seulement sans aucune piste proposée : avec une seule, « Aucun » reste
-            // un choix (activer ou couper les sous-titres).
-            .disabled(visibleSubtitleStreams.isEmpty)
         } label: {
             #if os(tvOS)
             // La taille vient de la rangée tvOS (bouton rond, style d'upstream).

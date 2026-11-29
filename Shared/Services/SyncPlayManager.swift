@@ -144,9 +144,20 @@ final class SyncPlayManager: ObservableObject {
     }
 
     /// Les comptes actifs du serveur (`GET /Users` n'exige pas d'être admin).
+    /// Les comptes à proposer dans la feuille d'invitation : ceux des cercles SyncPlay du
+    /// plugin. Plugin antérieur aux cercles (404) : tous les comptes actifs, sauf les
+    /// administrateurs (jamais proposés).
     func users() async throws -> [UserDto] {
         guard let userSession else { return [] }
+
+        if let client = userSession.enhancedFinClient {
+            do {
+                return try await client.syncPlayInvitableUsers().map { UserDto(id: $0.id, name: $0.name) }
+            } catch let problem as EnhancedFinProblem where problem.status == 404 {}
+        }
+
         return try await userSession.client.send(Paths.getUsers(isDisabled: false)).value
+            .filter { $0.policy?.isAdministrator != true }
     }
 
     /// Output :

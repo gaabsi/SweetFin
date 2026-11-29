@@ -206,11 +206,11 @@ struct EnhancedFinPosterLabel: View {
     }
 }
 
-/// Pastille de note posée sur l'affiche.
-///
-/// Couleurs reprises de `.jr-card-badge` du front web : rouge, ambre, vert. Le
-/// symbole est en revanche un cœur — barré, plein, plein qui bat — plutôt qu'un
-/// pouce. C'est ce qui rend la note lisible d'un coup d'œil, sans ouvrir la fiche.
+/// Pastille de note posée sur l'affiche : le même cœur que le bouton de la fiche
+/// (`RatingSymbol` : barré, plein, plein étoilé), blanc sur un rond **rouge / orange / vert**
+/// (maquettes U → V, option 2, choix du 2026-11-28) : seule exception à « neutre =
+/// état », voir `Design.Palette`. ❌ Rond noir 70 % : forme seule, illisible d'un coup d'œil à
+/// 12 pt. Taille de la coche « vu », marge 6 et liseré blanc 30 %.
 ///
 /// Rien n'est affiché pour un média non noté.
 struct EnhancedFinRatingBadge: View {
@@ -229,18 +229,29 @@ struct EnhancedFinRatingBadge: View {
                 HStack {
                     Spacer()
 
-                    Image(systemName: rating.systemImage)
-                        .font(.system(size: 11, weight: .semibold))
+                    RatingSymbol(score: rating)
                         .foregroundStyle(.white)
-                        .frame(width: 22, height: 22)
-                        .background(rating.color, in: .circle)
-                        .overlay(
-                            Circle().strokeBorder(.white.opacity(0.15), lineWidth: 1)
-                        )
-                        .shadow(color: .black.opacity(0.5), radius: 2, y: 1)
+                        .frame(width: PlayedIndicator.posterSize * 0.68, height: PlayedIndicator.posterSize * 0.68)
+                        .frame(width: PlayedIndicator.posterSize, height: PlayedIndicator.posterSize)
+                        .background {
+                            Circle().fill(Self.fill(for: rating))
+                        }
+                        .overlay {
+                            Circle().strokeBorder(.white.opacity(0.3), lineWidth: 1)
+                        }
+                        .accessibilityLabel(rating.displayTitle)
                 }
             }
             .padding(6)
+        }
+    }
+
+    /// Fond de la pastille : le feu tricolore de la note (`Design.Palette.rating…`).
+    private static func fill(for rating: EnhancedFinScore) -> Color {
+        switch rating {
+        case .disliked: Design.Palette.ratingDisliked
+        case .liked: Design.Palette.ratingLiked
+        case .loved: Design.Palette.ratingLoved
         }
     }
 }

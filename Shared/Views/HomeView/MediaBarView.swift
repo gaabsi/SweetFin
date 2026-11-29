@@ -350,9 +350,12 @@ private struct MediaBarSlide: View {
                 .padding(.bottom, 40)
             }
             .contentShape(.rect)
+            // Geste et non `Button` : la carte contient déjà le bouton Lire (pas de bouton
+            // dans un bouton). Annoncée comme bouton à VoiceOver.
             .onTapGesture {
                 router.route(to: .item(item: item), in: namespace)
             }
+            .accessibilityAddTraits(.isButton)
             .colorScheme(.dark)
     }
 
@@ -459,7 +462,7 @@ private struct MediaBarPlayButton: View {
             .background(accentColor, in: .capsule)
             .foregroundStyle(accentColor.overlayColor)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressScale)
     }
 }
 

@@ -19,9 +19,6 @@ struct PosterIndicatorsOverlay: View {
     let item: BaseItemDto
     let posterDisplayType: PosterDisplayType
 
-    private var indicatorSize: CGFloat {
-        UIDevice.isTV ? 45 : 25
-    }
 
     // SweetFin : indicateurs imposés — progression et « vu », jamais « non vu ».
     private var showsProgressIndicator: Bool {
@@ -48,7 +45,7 @@ struct PosterIndicatorsOverlay: View {
                        item.userData?.isPlayed == true
                     {
                         PlayedIndicator()
-                            .frame(width: indicatorSize, height: indicatorSize)
+                            .frame(width: PlayedIndicator.posterSize, height: PlayedIndicator.posterSize)
                     }
                 }
                 .padding(3)
@@ -83,7 +80,7 @@ private struct ResumeTileOverlay: View {
     var body: some View {
         ZStack {
             if let progress {
-                ResumeProgressBar(progress: progress)
+                StateProgressBar(progress: progress)
             }
 
             ResumePlayIndicator()
@@ -93,13 +90,14 @@ private struct ResumeTileOverlay: View {
     }
 }
 
-/// Barre fine cernée de sombre, sur une ombre courte qui la détache de l'image.
-private struct ResumeProgressBar: View {
+/// SweetFin : **la** barre de progression des affiches (reprise, affiches, saisons) : barre
+/// fine à la couleur d'état, cernée de sombre, sur une ombre courte qui la détache de l'image.
+/// ❌ Deux barres (celle-ci grise, `ProgressIndicator` à l'accent) : incohérent.
+struct StateProgressBar: View {
 
     let progress: Double
 
-    /// `#D1D1D6` : neutre comme le blanc, moins vif.
-    private let fill = Color(red: 209 / 255, green: 209 / 255, blue: 214 / 255)
+    private let fill = Design.Palette.state
 
     var body: some View {
         Capsule()

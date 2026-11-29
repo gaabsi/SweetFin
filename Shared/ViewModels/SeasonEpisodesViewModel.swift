@@ -18,10 +18,24 @@ struct SeasonRow: Identifiable, Hashable {
     let episodeCount: Int?
     var watchedCount: Int
 
+    /// SweetFin : année du premier épisode (pastille de la carte).
+    let year: Int?
+    /// SweetFin : saison en cours de diffusion (pastille « En cours »).
+    let isAiring: Bool
+    /// SweetFin : épisodes déjà sortis, base de la progression. ❌ `episodeCount` : compte
+    /// aussi les épisodes à venir (« 21/26 » sur une saison dont 22 sont sortis, vécu).
+    let airedCount: Int?
+
     /// Jellyfin seulement : l'item saison, pour la marquer vue en un appel.
     let jellyfinID: String?
 
     var id: Int { number }
+
+    /// Avancement sur les épisodes sortis, entre 0 et 1 ; `nil` sans épisode sorti.
+    var progress: Double? {
+        guard let aired = airedCount ?? episodeCount, aired > 0 else { return nil }
+        return min(1, Double(watchedCount) / Double(aired))
+    }
 }
 
 /// SweetFin : ce qu'un tap peut faire d'un épisode.
@@ -356,6 +370,10 @@ final class SeasonEpisodesViewModel: ViewModel, WithRefresh {
                 poster: season.imageSource(.primary, environment: ImageSourceOptions(maxWidth: SeasonsLayout.poster.width)),
                 episodeCount: count,
                 watchedCount: max(0, (count ?? 0) - unplayed),
+                // Sans le plugin : l'année de Jellyfin, ses épisodes sont tous sortis.
+                year: season.premiereDate.map { Calendar.current.component(.year, from: $0) } ?? season.productionYear,
+                isAiring: false,
+                airedCount: count,
                 jellyfinID: season.id
             )
         }
@@ -419,6 +437,11 @@ final class SeasonEpisodesViewModel: ViewModel, WithRefresh {
                 poster: season.poster,
                 episodeCount: max(season.episodeCount ?? 0, known.episodeCount ?? 0),
                 watchedCount: max(season.watchedCount, known.watchedCount),
+                // TMDB fait foi pour l'année et ce qui est sorti : le serveur peut manquer
+                // des épisodes sortis.
+                year: known.year ?? season.year,
+                isAiring: known.isAiring,
+                airedCount: known.airedCount ?? season.airedCount,
                 jellyfinID: season.jellyfinID
             )
         }
@@ -502,6 +525,9 @@ final class SeasonEpisodesViewModel: ViewModel, WithRefresh {
                 poster: URL.enhancedFinImage(season.posterUrl).map { ImageSource(url: $0) },
                 episodeCount: season.episodeCount,
                 watchedCount: season.watchedCount ?? 0,
+                year: season.year,
+                isAiring: season.airing ?? false,
+                airedCount: season.airedCount,
                 jellyfinID: nil
             )
         }

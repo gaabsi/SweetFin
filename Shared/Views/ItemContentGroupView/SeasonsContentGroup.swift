@@ -113,22 +113,76 @@ private struct SeasonCard: View {
 
     let season: SeasonRow
 
+    /// Tous les épisodes sortis sont vus.
+    private var isWatched: Bool {
+        season.progress == 1
+    }
+
+    /// Sous le nom, comme sous toutes les affiches de l'app : l'année, ou « En cours ».
+    private var subtitle: String? {
+        season.isAiring ? ItemStrings.airing : season.year.map(String.init)
+    }
+
     var body: some View {
         VStack(alignment: appearance.tokens.posterLabelAlignment, spacing: 6) {
+            // SweetFin (maquettes G puis H, 2026-11-27) : sur l'affiche, seulement l'état
+            // (barre, coche) comme sur toutes les affiches ; dessous, nom et année au style des
+            // libellés d'affiches (`BaseItemDto+Poster`). ❌ « 21/26 vus » en texte : comptait
+            // les épisodes à venir. ❌ Pastille année / « En cours » sur l'affiche : seule
+            // affiche de l'app datée ainsi (incohérent avec la recherche). ❌ Ligne
+            // « Ép. 6 dimanche » : chargeait le visuel.
             FixedImage(source: season.poster, size: SeasonsLayout.poster)
+                .overlay(alignment: .bottom) { progressBar }
+                .overlay(alignment: .bottomTrailing) { watchedMark }
+                // La barre suit l'arrondi de l'image.
+                .clipShape(.rect(cornerRadius: FixedImage.cornerRadius))
 
-            Text(season.name)
-                .font(.subheadline)
-                .fontWeight(.medium)
-                .lineLimit(1)
+            VStack(alignment: appearance.tokens.posterLabelAlignment, spacing: 2) {
+                Text(season.name)
+                    .font(.footnote)
+                    .lineLimit(1)
 
-            if let count = season.episodeCount {
-                Text(ItemStrings.watchedCount(season.watchedCount, of: count))
-                    .font(.caption)
-                    .foregroundStyle(season.watchedCount >= count && count > 0 ? .green : .secondary)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.caption)
+                        .fontWeight(.medium)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
         }
         .frame(width: SeasonsLayout.poster.width)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    /// Avancement sur les épisodes sortis, la barre des autres affiches ; rien si rien de
+    /// vu, la coche à la place quand tout l'est.
+    @ViewBuilder
+    private var progressBar: some View {
+        if let progress = season.progress, progress > 0, !isWatched {
+            StateProgressBar(progress: progress)
+        }
+    }
+
+    @ViewBuilder
+    private var watchedMark: some View {
+        if isWatched {
+            PlayedIndicator()
+                .frame(width: PlayedIndicator.posterSize, height: PlayedIndicator.posterSize)
+                .padding(3)
+        }
+    }
+
+    /// « Saison 3, En cours, 3/5 vus » : la barre ne dit rien à VoiceOver.
+    private var accessibilityText: String {
+        [
+            season.name,
+            subtitle,
+            (season.airedCount ?? season.episodeCount).map { ItemStrings.watchedCount(season.watchedCount, of: $0) },
+        ]
+        .compactMap(\.self)
+        .joined(separator: ", ")
     }
 }
 
@@ -405,17 +459,19 @@ private struct EpisodeRowView: View {
     /// SweetFin : ce qu'il faut proposer au téléchargement (appui long), `nil` = pas de menu.
     let download: EpisodeDownload?
 
-    @Default(.accentColor)
-    private var accentColor
-
-    /// « 24m », « 1h05 » : plus court que le format système (« 24 min »), la
-    /// pastille tient dans le coin de la vignette.
+    /// Durée au format de toute l'app (« 24 min », « 1 h 05 », comme l'en-tête de fiche).
+    /// ❌ « 24m » en pastille sur la vignette : seul format de ce genre, et il occupait le
+    /// coin de la coche « vu ».
     private var runtimeLabel: String? {
-        guard let minutes = episode.runtime.map({ Int($0.components.seconds / 60) }), minutes > 0 else { return nil }
+        guard let runtime = episode.runtime, runtime.components.seconds >= 60 else { return nil }
+        return runtime.formatted(.hourMinuteAbbreviated)
+    }
 
-        return minutes < 60
-            ? "\(minutes)m"
-            : String(format: "%dh%02d", minutes / 60, minutes % 60)
+    /// « 2 juil. 2026 · 24 min » : date et durée sur une ligne.
+    private var dateLine: String? {
+        let date = episode.airDate.map { $0.formatted(date: .abbreviated, time: .omitted) }
+        let parts = [date, runtimeLabel].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     /// Sorti mais non lisible : vignette en noir et blanc, titre atténué. Pas d'opacité,
@@ -465,19 +521,19 @@ private struct EpisodeRowView: View {
                         .foregroundStyle(isGreyed ? .secondary : .primary)
                 }
 
-                // SweetFin : pas encore diffusé, en couleur d'accent (l'atténuation veut
-                // déjà dire « vu » dans cette feuille).
+                // SweetFin : pas encore diffusé = un état, donc neutre (règle de
+                // `Design.Palette`) ; l'icône calendrier le distingue. ❌ En couleur d'accent.
                 if episode.isUpcoming, let airDate = episode.airDate {
                     Label(ItemStrings.upcoming(airDate.formatted(.dateTime.day().month())), systemImage: "calendar")
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(.secondary)
                         .padding(.bottom, 2)
-                } else if let airDate = episode.airDate {
-                    // En italique : à ne pas confondre avec le synopsis juste dessous.
-                    Text(airDate.formatted(date: .abbreviated, time: .omitted))
+                } else if let dateLine {
+                    // Distincte du synopsis par la graisse. ❌ Italique : seul de l'app.
+                    Text(dateLine)
                         .font(.caption)
-                        .italic()
+                        .fontWeight(.semibold)
                         .foregroundStyle(.secondary)
                         .padding(.bottom, 2)
                 }
@@ -513,13 +569,12 @@ private struct EpisodeRowView: View {
         FixedImage(source: episode.thumbnail, size: SeasonsLayout.thumbnail)
             .grayscale(isGreyed ? 1 : 0)
             .opacity(episode.isWatched && !isSelecting ? 0.6 : 1)
-            .overlay(alignment: .topTrailing) {
+            // La coche de toutes les affiches, à sa place (bas à droite). ❌ Violette en haut.
+            .overlay(alignment: .bottomTrailing) {
                 if episode.isWatched, !isSelecting {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.body)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(accentColor.overlayColor, .tint)
-                        .padding(4)
+                    PlayedIndicator()
+                        .frame(width: PlayedIndicator.posterSize, height: PlayedIndicator.posterSize)
+                        .padding(3)
                         .accessibilityLabel(L10n.played)
                 }
             }
@@ -531,18 +586,6 @@ private struct EpisodeRowView: View {
                 }
             }
             #endif
-            .overlay(alignment: .bottomTrailing) {
-                if let runtimeLabel {
-                    Text(runtimeLabel)
-                        .font(.caption2)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
-                        .background(.black.opacity(0.7), in: .rect(cornerRadius: 4))
-                        .padding(4)
-                }
-            }
     }
 }
 
@@ -552,9 +595,6 @@ private struct EpisodeRowView: View {
 /// Seule à observer le gestionnaire de téléchargements : la feuille entière se
 /// redessinait sinon à chaque pour-cent d'un téléchargement en cours.
 private struct DownloadedBadge: View {
-
-    @Default(.accentColor)
-    private var accentColor
 
     @ObservedObject
     private var manager = Container.shared.downloadManager()
@@ -568,10 +608,11 @@ private struct DownloadedBadge: View {
 
     var body: some View {
         if isDownloaded {
+            // « Téléchargé » = un état : couleurs d'état, comme la coche « vu ».
             Image(systemName: "arrow.down.circle.fill")
                 .font(.body)
                 .symbolRenderingMode(.palette)
-                .foregroundStyle(accentColor.overlayColor, .tint)
+                .foregroundStyle(Design.Palette.onState, Design.Palette.state)
                 .padding(4)
                 .accessibilityLabel(DownloadStrings.downloaded)
         }
@@ -589,6 +630,8 @@ private struct DownloadedBadge: View {
 /// échec) : posé dessous, il dépassait d'un pixel sur les coins arrondis — un liseré
 /// clair bien visible sur tvOS, où ce fond est un matériau translucide.
 private struct FixedImage: View {
+
+    static let cornerRadius: CGFloat = 8
 
     let source: ImageSource?
     let size: CGSize
@@ -609,7 +652,7 @@ private struct FixedImage: View {
             }
         }
         .frame(width: size.width, height: size.height)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
     }
 }
 

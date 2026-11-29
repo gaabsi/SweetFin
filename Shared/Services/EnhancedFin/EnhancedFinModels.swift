@@ -593,6 +593,15 @@ struct EnhancedFinSeason: Decodable, Hashable {
 
     /// Épisodes que j'ai marqués vus dans cette saison.
     let watchedCount: Int?
+
+    /// Année du premier épisode.
+    let year: Int?
+
+    /// Saison du prochain épisode annoncé, déjà commencée.
+    let airing: Bool?
+
+    /// Épisodes déjà sortis (heure exacte pour la saison en cours).
+    let airedCount: Int?
 }
 
 struct EnhancedFinSeasons: Decodable {
@@ -732,7 +741,7 @@ struct EnhancedFinPersonCredit: Decodable, Hashable, Identifiable, EnhancedFinPo
 
     /// Le rôle prime sur l'année : sur une filmographie, savoir *ce qu'il y jouait*
     /// est plus utile que la date, déjà donnée par l'ordre chronologique.
-    var subtitle: String? { role ?? year.map(String.init) }
+    var subtitle: String? { role.map(ItemStrings.localizedRole) ?? year.map(String.init) }
 }
 
 // MARK: - Erreurs
@@ -742,6 +751,12 @@ struct EnhancedFinPersonCredit: Decodable, Hashable, Identifiable, EnhancedFinPo
 /// `status` vient toujours de la réponse HTTP ; `title` et `detail` du corps
 /// `ProblemDetails` (RFC 7807) quand le serveur en fournit un — ce qui est le cas
 /// de toutes les erreurs métier, via le helper `problem()` du controller de base.
+/// Un compte de `GET syncplay/invitable` : la photo se demande à Jellyfin par l'identifiant.
+struct SyncPlayInvitableUser: Decodable {
+    let id: String
+    let name: String
+}
+
 struct EnhancedFinProblem: Error, Hashable, LocalizedError {
 
     let status: Int

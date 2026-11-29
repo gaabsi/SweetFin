@@ -32,7 +32,8 @@ extension BaseItemPerson {
 
     /// Shows crew jobs, or first role in a multi-role string
     var displayRole: String? {
-        guard let role else { return nil }
+        // SweetFin : « (voice) » de TMDB traduit.
+        guard let role = role.map(ItemStrings.localizedRole) else { return nil }
         guard !isCrew else { return role }
 
         let split = role.split(separator: "/")

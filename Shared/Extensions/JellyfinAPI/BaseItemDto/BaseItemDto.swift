@@ -304,6 +304,15 @@ extension BaseItemDto {
         return L10n.seasonAndEpisode(String(seasonNo), String(episodeNo))
     }
 
+    /// SweetFin : titre d'épisode de remplissage (« Épisode 22 », « Episode 22 ») que donne
+    /// TMDB sans traduction : il répète « S1:E22 » à côté. Le plugin se replie sur l'anglais
+    /// pour ce qui passe par lui ; Jellyfin, lui, garde le titre de remplissage.
+    var hasPlaceholderEpisodeTitle: Bool {
+        guard type == .episode, let name else { return false }
+        return name.trimmingCharacters(in: .whitespaces)
+            .range(of: #"^(Épisode|Episode)\s*\d+$"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
     // MARK: Calculations
 
     var runTimeLabel: String? {

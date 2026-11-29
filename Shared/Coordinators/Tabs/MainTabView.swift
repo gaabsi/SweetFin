@@ -202,16 +202,19 @@ struct MainTabView: View {
 #if os(iOS)
 extension MainTabView {
 
-    /// SweetFin : « o O » — petit bouton SyncPlay, puis la photo de profil dans sa propre
-    /// bulle. Sous iOS 26, des éléments d'un même groupe partagent une capsule de verre :
-    /// le `ToolbarSpacer` les sépare, et le bouton SyncPlay dessine sa bulle, plus petite.
+    /// SweetFin : bouton SyncPlay puis photo de profil, chacun dans **sa bulle système**. Sous
+    /// iOS 26, des éléments d'un même groupe partagent une capsule de verre : le
+    /// `ToolbarSpacer` les sépare.
+    /// ❌ « o O » (petite bulle maison pour SyncPlay, fond système masqué par
+    /// `sharedBackgroundVisibility(.hidden)`) : à l'ouverture d'une fiche, iOS transforme ces
+    /// boutons en « ⋯ » et ne sait pas le faire depuis un fond masqué → carré ~1 s autour du
+    /// « ⋯ » (vécu, isolé en vidéo le 2026-11-27).
     @ToolbarContentBuilder
     func firstTabToolbar() -> some ToolbarContent {
         if #available(iOS 26.0, *) {
             ToolbarItem(placement: .topBarTrailing) {
                 FirstTabSyncPlayButton()
             }
-            .sharedBackgroundVisibility(.hidden)
 
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
 

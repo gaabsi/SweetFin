@@ -71,21 +71,24 @@ extension ItemActionButtons {
                         }
                         Task { await state.setRating(score == state.rating ? nil : score) }
                     } label: {
-                        Label(score.displayTitle, systemImage: score.systemImage)
+                        // Le même cœur que le bouton (étoiles de « J'adore » comprises).
+                        Label {
+                            Text(score.displayTitle)
+                        } icon: {
+                            RatingSymbol.menuImage(for: score)
+                        }
                     }
                 }
 
             } label: {
-                Label(
-                    ExplorerStrings.rate,
-                    systemImage: state.rating?.systemImage ?? ItemActionButton.enhancedFinRating.secondarySystemImage
-                )
+                // SweetFin : le niveau se lit à la forme (`RatingSymbol`), sans couleur.
+                Label {
+                    Text(state.rating?.displayTitle ?? ExplorerStrings.rate)
+                } icon: {
+                    RatingSymbol(score: state.rating)
+                }
             }
             .isSelected(state.rating != nil)
-            // Repose le style au plus près du Label pour l'emporter sur celui que
-            // la barre applique au-dessus : le bouton prend la couleur de la note
-            // donnée, et non une teinte fixe.
-            .labelStyle(ItemActionButtonLabelStyle(activeColor: state.rating?.color))
             .task { await state.load() }
         }
     }
@@ -97,13 +100,15 @@ extension ItemActionButtons {
         var state: EnhancedFinItemState
 
         var body: some View {
-            Button(
-                state.isInWatchlist ? ExplorerStrings.removeFromWatchlist : ExplorerStrings.addToWatchlist,
-                systemImage: state.isInWatchlist
-                    ? ItemActionButton.enhancedFinWatchlist.systemImage
-                    : ItemActionButton.enhancedFinWatchlist.secondarySystemImage
-            ) {
+            Button {
                 Task { await state.toggleWatchlist() }
+            } label: {
+                Label {
+                    Text(state.isInWatchlist ? ExplorerStrings.removeFromWatchlist : ExplorerStrings.addToWatchlist)
+                } icon: {
+                    WatchlistSymbol(isOn: state.isInWatchlist)
+                        .animation(Design.Motion.quick, value: state.isInWatchlist)
+                }
             }
             .isSelected(state.isInWatchlist)
             .task { await state.load() }
@@ -117,13 +122,14 @@ extension ItemActionButtons {
         var state: EnhancedFinItemState
 
         var body: some View {
-            Button(
-                state.isFollowing ? ExplorerStrings.unfollow : ExplorerStrings.follow,
-                systemImage: state.isFollowing
-                    ? ItemActionButton.enhancedFinFollow.systemImage
-                    : ItemActionButton.enhancedFinFollow.secondarySystemImage
-            ) {
+            Button {
                 Task { await state.toggleFollow() }
+            } label: {
+                Label {
+                    Text(state.isFollowing ? ExplorerStrings.unfollow : ExplorerStrings.follow)
+                } icon: {
+                    FollowSymbol(isOn: state.isFollowing)
+                }
             }
             .isSelected(state.isFollowing)
             .task { await state.load() }
@@ -148,16 +154,6 @@ extension EnhancedFinScore: Displayable {
         switch self {
         case .disliked: "heart.slash.fill"
         case .liked, .loved: "heart.fill"
-        }
-    }
-
-    /// Couleur du cœur, partagée entre le menu, la pastille des tuiles et l'état
-    /// actif du bouton — une note doit se reconnaître à la même couleur partout.
-    var color: Color {
-        switch self {
-        case .disliked: Color(red: 229 / 255, green: 9 / 255, blue: 20 / 255)
-        case .liked: Color(red: 240 / 255, green: 160 / 255, blue: 0)
-        case .loved: Color(red: 0, green: 160 / 255, blue: 80 / 255)
         }
     }
 }

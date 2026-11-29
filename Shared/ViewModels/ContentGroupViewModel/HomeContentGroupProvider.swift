@@ -15,7 +15,7 @@ import JellyfinAPI
 /// | # | Section | Source |
 /// |---|---|---|
 /// | 1 | Carrousel | tirage aléatoire, non vu |
-/// | 2 | Mes médias | les bibliothèques du serveur |
+/// | 2 | Mes médias ou Ma liste | bibliothèques, ou watchlist par catégorie (`HomeTopRow`) |
 /// | 3 | Continuer de regarder | reprise + épisode suivant + entrées du plugin |
 /// | 4 | Ajoutés récemment | toutes bibliothèques confondues |
 ///
@@ -49,7 +49,9 @@ struct HomeContentGroupProvider: ContentGroupProvider {
         CinematicMediaBarContentGroup()
         #endif
 
-        if Defaults[.Customization.Home.showLibraries] {
+        // TODO 1.2 (changement 2) : `.watchlist` affichera la rangée Ma liste ; en
+        // attendant, même repli que pour une watchlist vide.
+        if HomeTopRow.current != .hidden {
             UserViewsContentGroup()
         }
 

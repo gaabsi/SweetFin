@@ -18,6 +18,9 @@ extension VideoPlayer.UIVideoPlayerContainerViewController {
             case supplementTab(AnyMediaPlayerSupplement.ID)
         }
 
+        @Environment(\.accessibilityReduceMotion)
+        private var reduceMotion
+
         @Environment(\.safeAreaInsets)
         private var safeAreaInsets
 
@@ -228,9 +231,9 @@ extension VideoPlayer.UIVideoPlayerContainerViewController {
                 }
                 .isVisible(isPresentingOverlay && !isScrubbing)
                 .padding(.top, EdgeInsets.edgeInsets.bottom / (UIDevice.isTV ? 2 : 1))
-                .animation(.linear(duration: 0.25), value: isPresentingOverlay)
+                .animation(Design.Motion.presence(isPresentingOverlay, reduceMotion: reduceMotion), value: isPresentingOverlay)
                 .animation(.linear(duration: 0.1), value: isScrubbing)
-                .animation(.bouncy(duration: 0.25, extraBounce: 0.1), value: currentSupplements)
+                .animation(Design.Motion.standard, value: currentSupplements)
             }
             .withViewContext(.isOverComplexContent)
             .onReceive(manager.$supplements) { newValue in

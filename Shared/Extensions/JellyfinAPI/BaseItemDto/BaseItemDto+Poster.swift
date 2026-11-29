@@ -49,6 +49,10 @@ extension BaseItemDto: Poster {
             people?.first?.displayRole
         case .video:
             extraType?.displayTitle
+        // SweetFin : l'année sous un film ou une série, comme l'Explorer et les saisons.
+        // ❌ Rien (upstream) : « Ajoutés récemment » sans date, la recherche avec.
+        case .movie, .series:
+            productionYear.map(String.init)
         default:
             nil
         }
@@ -475,7 +479,10 @@ private struct BaseItemDtoPosterLabel: View {
                     Text(indexLabel)
                 }
 
-                Text(item.displayTitle)
+                // SweetFin : pas de « S1:E22 · Épisode 22 ».
+                if !item.hasPlaceholderEpisodeTitle {
+                    Text(item.displayTitle)
+                }
             }
         case .movie where isInContinueWatching:
             Label {

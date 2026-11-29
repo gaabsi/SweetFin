@@ -104,7 +104,13 @@ struct PosterButton<Item: Poster>: View {
         }
         .environment(\.posterDisplayType, displayType)
         .foregroundStyle(.primary, .secondary)
+        #if os(tvOS)
         .buttonStyle(.borderless)
+        #else
+        // SweetFin : se rétracte dès l'appui (règle Apple), comme tous les boutons maison.
+        // ❌ `.borderless` : simple assombrissement, autre geste que le reste de l'app.
+        .buttonStyle(.pressScale)
+        #endif
         // SweetFin : sur tvOS, le style de bouton découpe l'image à sa forme et
         // écrasait le rond du casting.
         .buttonBorderShape(isCirclePerson ? .circle : .roundedRectangle)

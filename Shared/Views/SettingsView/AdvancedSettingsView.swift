@@ -21,8 +21,8 @@ struct AdvancedSettingsView: View {
     private var tabBarPlacement
     #endif
 
-    @Default(.Customization.Home.showLibraries)
-    private var showLibraries
+    @Default(.Customization.Home.topRow)
+    private var topRow
     @Default(.Customization.Home.showRecentlyAdded)
     private var showRecentlyAdded
     @Default(.Customization.Home.recentlyAddedDays)
@@ -44,7 +44,14 @@ struct AdvancedSettingsView: View {
             }
 
             Section(L10n.home) {
-                Toggle(HomeStrings.myMedia, isOn: $showLibraries)
+                // Lit le choix effectif (défaut, ancien interrupteur) ; l'écriture fixe le
+                // choix du compte.
+                Picker(HomeStrings.topRow, selection: Binding { HomeTopRow.current } set: { topRow = $0 }) {
+                    ForEach(HomeTopRow.allCases, id: \.self) { row in
+                        Text(row.displayTitle)
+                            .tag(row)
+                    }
+                }
                 Toggle(HomeStrings.recentlyAdded, isOn: $showRecentlyAdded)
 
                 if showRecentlyAdded {
@@ -59,7 +66,10 @@ struct AdvancedSettingsView: View {
         }
         .navigationTitle(L10n.advanced)
         // L'Accueil reste ouvert sous cette feuille : on lui dit de se reconstruire.
-        .onChange(of: [showLibraries, showRecentlyAdded]) {
+        .onChange(of: topRow) {
+            Notifications[.didRequestGlobalRefresh].post()
+        }
+        .onChange(of: showRecentlyAdded) {
             Notifications[.didRequestGlobalRefresh].post()
         }
         .onChange(of: recentlyAddedDays) {

@@ -143,7 +143,9 @@ extension VideoPlayer.PlaybackControls {
                     isScrubbing = newValue
                 }
                 .frame(height: isScrubbing ? 6 : 4)
-                .foregroundStyle(manager.state == .loadingItem ? .gray : .primary)
+                // Avancement = état (`Design.Palette`), comme sur les affiches. ❌ `.primary`
+                // (blanc pur) : seule barre hors de la règle. ❌ Accent : attire l'œil sur l'image.
+                .foregroundStyle(manager.state == .loadingItem ? Color.gray : Design.Palette.state)
             }
             .animation(.linear(duration: 0.05), value: scrubbedSeconds)
             .frame(height: 6)
@@ -193,7 +195,8 @@ extension VideoPlayer.PlaybackControls {
             }
             .edgePadding(.horizontal)
             .frame(maxWidth: .infinity)
-            .animation(.bouncy(duration: 0.4, extraBounce: 0.1), value: isScrubbing)
+            // Retour au doigt (n° 16) : la barre s'épaissit sans attendre, sans rebond.
+            .animation(Design.Motion.quick, value: isScrubbing)
             .overlay(alignment: .bottom) {
                 if isSlowScrubbing {
                     slowScrubbingIndicator

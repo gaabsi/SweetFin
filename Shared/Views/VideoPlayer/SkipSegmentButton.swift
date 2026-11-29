@@ -26,6 +26,8 @@ struct SkipSegmentButton: View {
     /// Marge avant la fin du segment : on voit la fin du générique.
     private static let endMargin: Duration = .seconds(2)
 
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
     @EnvironmentObject
     private var containerState: VideoPlayerContainerState
     @EnvironmentObject
@@ -78,7 +80,7 @@ struct SkipSegmentButton: View {
                 #endif
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: visibleSegment?.id)
+        .animation(Design.Motion.presence(visibleSegment != nil, reduceMotion: reduceMotion), value: visibleSegment?.id)
         #if os(tvOS)
         .onChange(of: visibleSegment?.id, initial: true) {
             containerState.hasSkippableSegment = visibleSegment != nil
@@ -189,6 +191,8 @@ struct TVSkipSegmentButton: View {
     /// Au-dessus de la rangée (⏯ fait 100 pt) : réglé à l'œil sur la TV.
     private static let overlayBottomPadding: CGFloat = 290
 
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
     @EnvironmentObject
     private var containerState: VideoPlayerContainerState
 
@@ -197,7 +201,7 @@ struct TVSkipSegmentButton: View {
             .padding(.trailing, Self.trailingPadding)
             .padding(.bottom, containerState.isPresentingOverlay ? Self.overlayBottomPadding : Self.bottomPadding)
             .isVisible(containerState.isSkipSegmentShown)
-            .animation(.easeInOut(duration: 0.25), value: containerState.isPresentingOverlay)
+            .animation(Design.Motion.presence(containerState.isPresentingOverlay, reduceMotion: reduceMotion), value: containerState.isPresentingOverlay)
     }
 }
 #endif

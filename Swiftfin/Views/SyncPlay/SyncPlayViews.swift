@@ -33,29 +33,11 @@ struct SyncPlayBarButton: View {
                 .symbolRenderingMode(.hierarchical)
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(manager.group == nil ? Color.primary : Color.accentColor)
-                .frame(width: 32, height: 32)
-                .modifier(SmallGlassCircle())
-                // L'espace d'iOS entre deux éléments de barre (`ToolbarSpacer`) fait 2 pt de
-                // plus que la marge du bord de l'écran (mesuré : 18,3 contre 16,3 pt).
-                .offset(x: 2)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(SyncPlayStrings.title)
         .sheet(isPresented: $isPresented) {
             SyncPlaySheet(manager: manager)
-        }
-    }
-}
-
-/// Petite bulle de verre (« o » à côté du « O » de la photo de profil) : garde l'icône
-/// lisible sur les images claires de la media bar. La barre ne dessine plus la sienne.
-private struct SmallGlassCircle: ViewModifier {
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: .circle)
-        } else {
-            content.background(.regularMaterial, in: .circle)
         }
     }
 }

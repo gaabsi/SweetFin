@@ -201,6 +201,16 @@
         }
       }
     },
+    "(voice)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(voix)"
+          }
+        }
+      }
+    },
     "Active Groups": {
       "localizations": {
         "fr": {
@@ -227,6 +237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajoutés depuis"
+          }
+        }
+      }
+    },
+    "Airing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
           }
         }
       }
@@ -1377,6 +1397,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "À venir · %@"
+          }
+        }
+      }
+    },
+    "My List": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma liste"
+          }
+        }
+      }
+    },
+    "Hidden": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquée"
+          }
+        }
+      }
+    },
+    "Top Row": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rangée du haut"
           }
         }
       }

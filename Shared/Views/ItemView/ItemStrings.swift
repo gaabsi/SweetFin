@@ -34,6 +34,24 @@ enum ItemStrings {
         String(localized: "Upcoming · \(date)", table: "SweetFin")
     }
 
+    /// TMDB écrit les rôles de doublage « Elma (voice) », en anglais même en français.
+    static let voiceRole = String(localized: "(voice)", table: "SweetFin")
+
+    /// Rôle avec « (voice) » traduit.
+    ///
+    /// Parametres :
+    /// - role (String) : le rôle tel que TMDB le donne
+    ///
+    /// Output :
+    /// - (String) : le rôle, « (voice) » remplacé par sa traduction
+    static func localizedRole(_ role: String) -> String {
+        role.replacingOccurrences(of: "(voice)", with: voiceRole, options: .caseInsensitive)
+    }
+
+    /// Pastille d'une saison en cours de diffusion.
+    static let airing = String(localized: "Airing", table: "SweetFin")
+
+    /// Lu par VoiceOver sur une carte de saison (la barre ne dit rien).
     static func watchedCount(_ watched: Int, of total: Int) -> String {
         String(localized: "\(watched)/\(total) watched", table: "SweetFin")
     }

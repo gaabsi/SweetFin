@@ -53,6 +53,30 @@ struct ContentGroupView<Provider: ContentGroupProvider>: View {
                 edges: contentGroupOptions.contains(.ignoreSafeAreaTop) ? [.horizontal, .top] : .horizontal
             )
             .scrollIndicators(.hidden)
+            // SweetFin : fondu doux sous les boutons flottants du haut (SyncPlay, profil),
+            // comme les fiches (`BlurredNavigationBarScrollView`). ❌ Sans : le contenu passait
+            // net sous les boutons (bouton Lire de la media bar visible derrière).
+            .backport
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            #if os(iOS)
+            // Le réglage d'iOS seul ne se voit pas ici : le voile est ce qui fait l'effet,
+            // comme sur les fiches (même flou, même dégradé).
+            .overlay(alignment: .top) {
+                GeometryReader { proxy in
+                    Rectangle()
+                        .fill(Material.ultraThin)
+                        .mask(gradient: .eased(.smootherstep)) {
+                            (location: 0, opacity: 1)
+                            (location: 1, opacity: 0)
+                        }
+                        .frame(height: proxy.safeAreaInsets.top + 20)
+                        .offset(y: -proxy.safeAreaInsets.top)
+                }
+                .colorScheme(.dark)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+            #endif
             .refreshable {
                 await viewModel.background.refresh()
             }

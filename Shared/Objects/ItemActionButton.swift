@@ -107,25 +107,6 @@ enum ItemActionButton: String, CaseIterable, Displayable, Equatable, Identifiabl
         }
     }
 
-    var activeColor: Color? {
-        switch self {
-        case .played:
-            .jellyfinPurple
-        case .enhancedFinRating:
-            .orange
-        case .enhancedFinWatchlist:
-            .teal
-        case .enhancedFinFollow:
-            .indigo
-        #if os(iOS)
-        case .download:
-            .green
-        #endif
-        default:
-            nil
-        }
-    }
-
     // SweetFin : les boutons de la fiche sont **imposés**, pas réglables (lus par
     // `ItemActionButtons.Configuration`). Barre : les trois gestes du quotidien.
     static let barButtons: [ItemActionButton] = [

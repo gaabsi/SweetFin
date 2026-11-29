@@ -103,6 +103,11 @@ extension VideoPlayer {
                 }
             }
 
+            private var dimOpacity: Double {
+                guard shouldPresentDimOverlay else { return 0 }
+                return containerState.isPresentingSupplement ? 0.7 : 0.5
+            }
+
             private var presentedSupplementStyle: MediaPlayerSupplementPresentationStyle? {
                 #if os(tvOS)
                 containerState.presentedSupplementStyle
@@ -114,7 +119,10 @@ extension VideoPlayer {
             var body: some View {
                 player
                     #if os(iOS)
-                        .overlay(Color.black.opacity(shouldPresentDimOverlay ? 0.5 : 0.0))
+                        // SweetFin : plus sombre panneau ouvert, la vidéo n'est plus ce qu'on
+                        // regarde. ❌ 0,5 partout : sous-titres du film lisibles entre les
+                        // titres des épisodes (review 2026-11-28).
+                        .overlay(Color.black.opacity(dimOpacity))
                     #endif
                     .overlay {
                         Group {

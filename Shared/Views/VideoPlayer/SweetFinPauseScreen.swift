@@ -250,6 +250,8 @@ struct SweetFinPauseScreen: View {
 /// et le retire dès que la lecture reprend.
 struct PauseScreenModifier: ViewModifier {
 
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
     @EnvironmentObject
     private var containerState: VideoPlayerContainerState
     @EnvironmentObject
@@ -281,7 +283,7 @@ struct PauseScreenModifier: ViewModifier {
             .task(id: manager.playbackRequestStatus) {
                 await presentAfterDelay()
             }
-            .animation(.easeInOut(duration: 0.4), value: containerState.isPresentingPauseScreen)
+            .animation(Design.Motion.presence(containerState.isPresentingPauseScreen, reduceMotion: reduceMotion), value: containerState.isPresentingPauseScreen)
     }
 
     /// Relancé à chaque changement d'état (`task(id:)`) : reprendre avant la fin du délai
