@@ -15,6 +15,9 @@ import SwiftUI
 /// du jour, qui laisse la grille visible.
 struct CalendarView: View {
 
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
+
     @Environment(\.horizontalSizeClass)
     private var horizontalSizeClass
 
@@ -180,24 +183,37 @@ struct CalendarView: View {
     private var followsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button {
-                withAnimation(.snappy) { showsFollows.toggle() }
+                // ❌ `.snappy` : rebond sur un simple dépliage.
+                withAnimation(Design.Motion.adaptive(Design.Motion.standard, reduceMotion: reduceMotion)) { showsFollows.toggle() }
             } label: {
+                // Chevron **en bout de ligne**, comme les lignes repliables d'iOS et l'en-tête de
+                // Ma liste ; il pivote vers le bas une fois déplié. ❌ Collé au titre.
                 HStack(spacing: 6) {
                     Text(CalendarStrings.myFollows)
                         .font(.title3)
                         .fontWeight(.semibold)
 
-                    Image(systemName: "chevron.forward")
-                        .font(.subheadline)
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.body)
+                        .fontWeight(.semibold)
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(showsFollows ? 90 : 0))
-
-                    Spacer()
                 }
+                .contentShape(.rect)
                 .foregroundStyle(.primary)
                 .edgePadding(.horizontal)
             }
+            // Retour d'appui des boutons maison (iOS) ; tvOS garde son focus.
+            #if os(iOS)
+            .buttonStyle(.pressScale)
+            #else
             .buttonStyle(.plain)
+            #endif
+            // VoiceOver : en-tête, et son état (« Mes suivis, replié »).
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(showsFollows ? CalendarStrings.expanded : CalendarStrings.collapsed)
 
             if showsFollows {
                 VStack(spacing: 0) {
@@ -242,8 +258,9 @@ struct CalendarDayCell: View {
         let daySize: CGFloat
 
         /// iPhone. Deux titres au plus : une case fait le quart de la largeur, au-delà
-        /// les lignes deviennent trop serrées. Le web applique le même plafond.
-        static let compact = Metrics(height: 82, maxInline: 2, titleLines: 1, titleSize: 9, daySize: 11)
+        /// les lignes deviennent trop serrées. Le web applique le même plafond. 11 pt : le
+        /// minimum lisible d'Apple (❌ 9 pt). Tailles fixes : la grille ne peut pas grandir.
+        static let compact = Metrics(height: 82, maxInline: 2, titleLines: 1, titleSize: 11, daySize: 12)
 
         /// iPad : la grille de l'iPhone, agrandie. Des cases plus hautes et un texte
         /// plus grand, 150 pt pour que les quatre lignes tiennent encore en paysage.
@@ -259,18 +276,33 @@ struct CalendarDayCell: View {
     private var isPast: Bool { CalendarViewModel.isPast(day) }
 
     var body: some View {
+        // Case d'agenda papier (2026-11-29) : date en gras centrée, trait fin dessous,
+        // sorties en liste à puces gris clair. ❌ Accent (séries) / orange (films) :
+        // l'accent est pour les actions ; ❌ titre et date de même couleur : rien ne
+        // ressortait ; ❌ cases à cocher : promettraient « marquer vu », peu fiable avec les
+        // décalages de numérotation TMDB.
         VStack(alignment: .leading, spacing: 3) {
             dayNumber
+                .frame(maxWidth: .infinity)
+
+            Rectangle()
+                .fill(isToday ? Color.accentColor : Color.secondary.opacity(0.5))
+                .frame(height: 1)
+                .padding(.bottom, 1)
 
             // Un média par ligne, quel que soit le nombre d'épisodes qu'il diffuse
             // ce jour-là : une case de calendrier dit *ce qui sort*, pas le détail.
             ForEach(entries.prefix(metrics.maxInline)) { entry in
-                Text(entry.release.title)
-                    .font(.system(size: metrics.titleSize, weight: .medium))
-                    .lineLimit(metrics.titleLines)
-                    .truncationMode(.tail)
-                    .foregroundStyle(entry.release.isMovie ? Color.orange : Color.accentColor)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(verbatim: "•")
+                        .accessibilityHidden(true)
+                    Text(entry.release.title)
+                        .lineLimit(metrics.titleLines)
+                        .truncationMode(.tail)
+                }
+                .font(.system(size: metrics.titleSize, weight: .medium))
+                .foregroundStyle(Design.Palette.secondaryLabel)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             if entries.count > metrics.maxInline {
@@ -302,16 +334,16 @@ struct CalendarDayCell: View {
     @ViewBuilder
     private var dayNumber: some View {
         Text(day.formatted(.dateTime.weekday(.abbreviated).day()))
-            .font(.system(size: metrics.daySize, weight: isToday ? .bold : .regular))
+            .font(.system(size: metrics.daySize, weight: .bold))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .foregroundStyle(isToday ? Color.accentColor : .primary)
     }
 
+    /// Un seul fond pour tous les jours, aujourd'hui en violet (2026-11-30). ❌ Fond clair
+    /// (sorties) / foncé (vide) : damier irrégulier.
     private var background: Color {
-        if isToday { return Color.accentColor.opacity(0.18) }
-
-        return entries.isEmpty ? Color.secondarySystemFill.opacity(0.4) : Color.secondarySystemFill
+        isToday ? Color.accentColor.opacity(0.18) : Color.secondarySystemFill.opacity(0.7)
     }
 }
 
@@ -387,19 +419,30 @@ struct FollowRow: View {
                 }
                 .foregroundStyle(.primary)
             }
+            // Retour d'appui des boutons maison (iOS) ; tvOS garde son focus.
+            #if os(iOS)
+            .buttonStyle(.pressScale)
+            #else
             .buttonStyle(.plain)
+            #endif
 
             // Bouton explicite plutôt qu'un balayage : les lignes vivent dans un
             // `ScrollView`, pas dans une `List`, et `swipeActions` n'y existe pas.
-            // L'icône reprend la cloche de la barre d'actions, barrée.
+            // La cloche **allumée** du bouton « Suivi » de la fiche : un tap l'éteint, même
+            // geste, même code. ❌ Cloche barrée : se lisait « notifications coupées ».
             Button(action: onUnfollow) {
-                Image(systemName: "bell.slash")
+                Image(systemName: "bell.fill")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
             }
+            // Retour d'appui des boutons maison (iOS) ; tvOS garde son focus.
+            #if os(iOS)
+            .buttonStyle(.pressScale)
+            #else
             .buttonStyle(.plain)
+            #endif
             .accessibilityLabel(CalendarStrings.unfollow)
         }
         .padding(.vertical, 6)

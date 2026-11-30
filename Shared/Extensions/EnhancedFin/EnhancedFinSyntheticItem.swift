@@ -233,11 +233,18 @@ enum EnhancedFinSyntheticItem {
         overview: String? = nil,
         stillURL: String? = nil,
         backdropURL: String? = nil,
+        logoURL: String? = nil,
         runtimeMinutes: Int? = nil,
         isPlayed: Bool = false
     ) -> BaseItemDto {
         let itemID = id(for: mediaKey, season: season, episode: episode)
         let seriesID = id(for: mediaKey)
+
+        // Logo de la série, rangé sous l'identifiant de la série comme ses images : la tuile
+        // de reprise le cherche là (`seriesID ?? id`).
+        if let logo = URL.enhancedFinImage(logoURL) {
+            EnhancedFinImageRegistry.shared.register(itemID: seriesID, images: [.logo: logo])
+        }
 
         // Validée une fois : l'étiquette d'image ci-dessous ne vaut que pour une URL acceptée.
         // Tuile (`.thumb`) en taille normale, fond de fiche (`.backdrop`) agrandi.

@@ -71,7 +71,8 @@ struct PosterHStackLibrarySection<Library: PagingLibrary>: View
                 PosterHStack(
                     elements: viewModel.elements.elements,
                     displayType: group.posterDisplayType,
-                    size: group.posterSize
+                    size: group.posterSize,
+                    showsLabels: group.environment.showsLabels
                 ) { element, namespace in
                     element.libraryDidSelectElement(router: router, in: namespace)
                 }

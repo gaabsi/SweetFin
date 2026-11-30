@@ -44,6 +44,16 @@ protocol EnhancedFinPosterItem: Poster, Displayable, EnhancedFinLibraryLinkable 
 
 extension EnhancedFinPosterItem {
 
+    /// Films et séries seulement : l'affiche porte le titre.
+    /// La note de la pastille (« J'adore ! »…).
+    var accessibilityStateValue: String? {
+        posterRatingScore.flatMap(EnhancedFinScore.init(rawValue:))?.displayTitle
+    }
+
+    var hasTitledArtwork: Bool {
+        true
+    }
+
     var backdropUrl: String? { nil }
 
     var posterRatingScore: Int? { nil }
@@ -207,7 +217,7 @@ struct EnhancedFinPosterLabel: View {
 }
 
 /// Pastille de note posée sur l'affiche : le même cœur que le bouton de la fiche
-/// (`RatingSymbol` : barré, plein, plein étoilé), blanc sur un rond **rouge / orange / vert**
+/// (`RatingSymbol` : barré, plein, deux cœurs), blanc sur un rond **rouge / orange / vert**
 /// (maquettes U → V, option 2, choix du 2026-11-28) : seule exception à « neutre =
 /// état », voir `Design.Palette`. ❌ Rond noir 70 % : forme seule, illisible d'un coup d'œil à
 /// 12 pt. Taille de la coche « vu », marge 6 et liseré blanc 30 %.
@@ -230,6 +240,12 @@ struct EnhancedFinRatingBadge: View {
                     Spacer()
 
                     RatingSymbol(score: rating)
+                        // Liseré sombre sur l'orange seul : cœur blanc sur #F0A000 ≈ 2,2:1, sous
+                        // les 3:1 d'Apple ; vert et rouge passent déjà.
+                        .shadow(color: .black.opacity(rating == .liked ? 0.5 : 0), radius: 1)
+                        // Feu tricolore gardé (2026-11-30, planche AB) : ❌ couleurs d'état (gris
+                        // clair, cœur noir) : 1 ou 2 cœurs à 12 pt ne se repèrent plus d'un coup
+                        // d'œil dans une grille. Une note est une échelle, pas un état binaire.
                         .foregroundStyle(.white)
                         .frame(width: PlayedIndicator.posterSize * 0.68, height: PlayedIndicator.posterSize * 0.68)
                         .frame(width: PlayedIndicator.posterSize, height: PlayedIndicator.posterSize)

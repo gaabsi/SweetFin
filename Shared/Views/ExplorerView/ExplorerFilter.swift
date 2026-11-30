@@ -10,8 +10,8 @@ import SwiftUI
 
 /// Ce qu'un filtre de section doit savoir de lui-même pour s'afficher.
 ///
-/// Deux sections de l'Explorer en ont un — les rayons de la watchlist et les vues
-/// des tendances — et leur sélecteur est le même à l'énumération près.
+/// Deux sélecteurs en ont un — les rayons de Ma liste (`WatchlistPage`) et les vues des
+/// tendances de l'Explorer — identiques à l'énumération près.
 protocol ExplorerFilter: CaseIterable, Identifiable, Hashable {
 
     var displayTitle: String { get }
@@ -26,16 +26,6 @@ extension WatchlistFilter: ExplorerFilter {
         case .tv: ExplorerStrings.seriesOnly
         case .anime: ExplorerStrings.animesOnly
         }
-    }
-
-    /// Titre de l'écran ouvert par « Voir plus ».
-    ///
-    /// « Ma watchlist · Tout » n'aurait aucun sens : sans rayon, c'est la watchlist,
-    /// point.
-    var pageTitle: String {
-        self == .all
-            ? ExplorerStrings.watchlistSection
-            : ExplorerStrings.watchlistCategory(displayTitle)
     }
 }
 
@@ -74,16 +64,10 @@ struct ExplorerFilterPicker<Filter: ExplorerFilter>: View {
     }
 }
 
-/// Titre de section, cliquable quand il y a une suite à montrer.
-///
-/// Même bouton que l'en-tête de l'Accueil (`SectionHeaderButton`) : **titre et chevron
-/// accolés** sur iPhone, pastille au focus sur tvOS. L'Explorer avait un
-/// « Voir plus › » aligné à droite de l'écran — une forme qu'on ne trouve nulle part
-/// ailleurs dans l'app, et qui donnait deux silhouettes d'en-tête différentes selon
-/// que la section avait une suite ou non.
-///
-/// Le titre **fait partie du bouton** : viser une ligne entière au doigt est plus
-/// facile qu'un chevron.
+/// Titre de section (Explorer, Ma liste de l'Accueil), cliquable quand il y a une suite à
+/// montrer : alors porté par `SectionHeaderButton`, le seul dessin d'en-tête cliquable de
+/// l'app (chevron en bout de ligne sur iPhone, pastille au focus sur tvOS). ❌ Copie du
+/// bouton ici (2026-11-29 → 30) : le focus tvOS de « Ma liste » était perdu.
 struct ExplorerSectionHeader: View {
 
     let title: String
@@ -100,6 +84,7 @@ struct ExplorerSectionHeader: View {
             SectionHeaderButton(action: seeAll) {
                 label
             }
+            .accessibilityHint(ExplorerStrings.seeAll)
             .frame(maxWidth: .infinity, alignment: .leading)
             .edgePadding(.horizontal)
         } else {

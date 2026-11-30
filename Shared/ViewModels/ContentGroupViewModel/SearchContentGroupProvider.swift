@@ -47,7 +47,7 @@ struct SearchContentGroupProvider: ContentGroupProvider {
                 .musicArtist,
             ]
         )
-        .makeGroups(environment: .init(filters: environment.filters))
+        .makeGroups(environment: .init(filters: environment.filters, showsLabels: true))
 
         PosterGroup(
             library: PeopleLibrary(

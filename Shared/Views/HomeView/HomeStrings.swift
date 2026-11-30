@@ -12,11 +12,15 @@ import Foundation
 enum HomeStrings {
 
     static let myMedia = String(localized: "My Media", table: "SweetFin")
-    static let myList = String(localized: "My List", table: "SweetFin")
-    static let hidden = String(localized: "Hidden", table: "SweetFin")
-    /// Réglage de la rangée sous la media bar (`HomeTopRow`).
-    static let topRow = String(localized: "Top Row", table: "SweetFin")
+    /// tvOS : réordonner les sections de l'Accueil (`HomeSettingsView`).
+    static let moveUp = String(localized: "Move Up", table: "SweetFin")
+    static let moveDown = String(localized: "Move Down", table: "SweetFin")
     static let continueWatching = String(localized: "Continue Watching", table: "SweetFin")
+
+    /// Ligne sous une tuile d'épisode de Continuer de regarder (« Saison 1 · Épisode 22 »).
+    static func seasonEpisode(_ season: Int, _ episode: Int) -> String {
+        String(localized: "Season \(season) · Episode \(episode)", table: "SweetFin")
+    }
     static let recentlyAdded = String(localized: "Recently Added", table: "SweetFin")
     static let recentlyAddedDays = String(localized: "Added in the last", table: "SweetFin")
 

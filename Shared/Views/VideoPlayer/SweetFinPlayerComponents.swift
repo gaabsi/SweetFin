@@ -19,7 +19,7 @@ enum SweetFinPlayer {
     /// Le titre : « S1:E1 · Titre » pour un épisode (séparateur de « Continuer de regarder »),
     /// « Titre (année) » sinon. ❌ « Série - S1:E1 - Titre (année) » du web : sur iPhone la
     /// série mangeait la ligne et coupait le titre de l'épisode, seule info nouvelle — la
-    /// série, on sait ce qu'on regarde.
+    /// série, on sait ce qu'on regarde (2026-11-29).
     ///
     /// Parametres :
     /// - item (BaseItemDto) : l'item en lecture

@@ -19,7 +19,6 @@ struct PosterIndicatorsOverlay: View {
     let item: BaseItemDto
     let posterDisplayType: PosterDisplayType
 
-
     // SweetFin : indicateurs imposés — progression et « vu », jamais « non vu ».
     private var showsProgressIndicator: Bool {
         item.progressLabel != nil &&
@@ -29,8 +28,8 @@ struct PosterIndicatorsOverlay: View {
     var body: some View {
         // SweetFin : les tuiles de « Continuer de regarder » ont leur propre habillage.
         if viewContext.contains(.isInContinueWatching) {
-            // Toucher la tuile lance la lecture, entrées du plugin comprises.
-            ResumeTileOverlay(progress: showsProgressIndicator ? item.progressPercentage ?? 0 : nil)
+            // Toucher la tuile lance la lecture.
+            ResumeTileOverlay(item: item, progress: showsProgressIndicator ? item.progressPercentage ?? 0 : nil)
         } else {
             standardOverlay
         }
@@ -74,16 +73,35 @@ struct PosterIndicatorsOverlay: View {
 /// (`themePosterBorder`).
 private struct ResumeTileOverlay: View {
 
+    let item: BaseItemDto
+
     /// Avancement, `nil` = pas de barre (épisode suivant).
     let progress: Double?
 
     var body: some View {
         ZStack {
+            // Le logo se pose toujours sur du sombre, quel que soit le fond : dégradé
+            // depuis le coin bas-gauche, invisible en tant qu'effet. ❌ Flou partiel :
+            // bord dur ou bavure sur une si petite tuile, et coûteux en défilement.
+            LinearGradient(
+                colors: [.black.opacity(0.6), .black.opacity(0)],
+                startPoint: .bottomLeading,
+                endPoint: UnitPoint(x: 0.65, y: 0.3)
+            )
+
             if let progress {
                 StateProgressBar(progress: progress)
             }
 
             ResumePlayIndicator()
+
+            // Logo de la série / du film en bas à gauche (le ▶ garde le centre), à la place
+            // du nom sous la tuile (2026-11-29). Même hauteur, barre ou non : le
+            // logo ne saute pas d'une tuile à l'autre.
+            ResumeTileLogo(item: item)
+                .padding(.leading, 8)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         }
         // Toute la tuile, barre ou non : sinon, sans barre, le calque se réduit au rond.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -153,5 +171,61 @@ struct PosterSelectionOverlay: View {
                 .stroke(accentColor, lineWidth: UIDevice.isTV ? 12 : 8)
                 .clipped()
         }
+    }
+}
+
+/// Logo sur une tuile de Continuer de regarder : celui de la série d'un épisode, sinon du
+/// média lui-même. Pas de logo → le nom en gras, au même endroit.
+private struct ResumeTileLogo: View {
+
+    let item: BaseItemDto
+
+    private var name: String {
+        item.seriesName ?? item.displayTitle
+    }
+
+    /// Logo de la série (épisode) ou du film. Item du plugin : URL TMDB envoyée avec la
+    /// reprise (`logoUrl`) et rangée dans `EnhancedFinImageRegistry`, que lit `imageSource`.
+    /// ❌ Une requête `media` par tuile : logo en retard, N appels.
+    private var sources: [ImageSource] {
+        let options = ImageSourceOptions(maxWidth: 240)
+        return [item.imageSource(itemID: item.seriesID ?? item.id, .logo, environment: options)]
+    }
+
+    var body: some View {
+        Group {
+            if sources.first?.url == nil {
+                fallback
+            } else {
+                ImageView(sources)
+                    .image { image in
+                        image
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .shadow(color: .black.opacity(0.6), radius: 6)
+                    }
+                    // Rien pendant le chargement : le nom ne s'affiche qu'en cas d'échec.
+                    // ❌ Nom en attente : chaque tuile montrait son nom, puis sautait au logo.
+                    .placeholder { _ in
+                        Color.clear
+                    }
+                    .failure {
+                        fallback
+                    }
+                    .id(sources.first?.url)
+            }
+        }
+        .frame(maxWidth: 96, maxHeight: 34, alignment: .bottomLeading)
+        .accessibilityLabel(name)
+    }
+
+    private var fallback: some View {
+        Text(name)
+            .font(.footnote)
+            .fontWeight(.bold)
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.leading)
+            .lineLimit(2)
+            .shadow(color: .black.opacity(0.8), radius: 4)
     }
 }

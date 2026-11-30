@@ -75,7 +75,7 @@ final class ContentGroupViewModel<Provider: ContentGroupProvider>: ViewModel {
             .store(in: &cancellables)
 
         // SweetFin : reconstruit les sections quand on change ce qu'elles affichent
-        // (interrupteurs de l'Accueil, `AdvancedSettingsView`). Sans lui, un réglage ne
+        // (interrupteurs de l'Accueil, `HomeSettingsView`). Sans lui, un réglage ne
         // s'appliquait qu'au prochain « tirer pour rafraîchir ».
         Notifications[.didRequestGlobalRefresh].publisher
             .sink { [weak self] in

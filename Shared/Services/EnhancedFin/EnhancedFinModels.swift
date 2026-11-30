@@ -306,6 +306,10 @@ struct EnhancedFinContinueWatching: Decodable, Hashable, Identifiable {
     let posterUrl: String?
     let backdropUrl: String?
 
+    /// Logo de la série ou du film, posé sur la tuile. Absent sur un serveur plus ancien
+    /// ou quand TMDB n'en a pas : la tuile affiche alors le nom.
+    let logoUrl: String?
+
     /// `0` pour un film : le serveur range les films en `season 0, episode 0`.
     let season: Int
     let episode: Int
@@ -388,13 +392,6 @@ struct EnhancedFinRelease: Decodable, Hashable, Identifiable {
     /// même jour, et deux identifiants identiques feraient disparaître des lignes
     /// d'un `ForEach`.
     var id: String { "\(mediaKey)|\(season)|\(episode)" }
-
-    /// Le type, lu par ``EnhancedFinMediaType`` plutôt que comparé en chaîne brute —
-    /// une faute de frappe sur `"movie"` ne se verrait qu'à l'écran, et la clé est la
-    /// source qui ne ment pas : `mediaType` n'est pas rendu par toutes les routes.
-    var isMovie: Bool {
-        EnhancedFinMediaType(mediaKey: mediaKey) == .movie
-    }
 }
 
 // MARK: - Fiche média
@@ -744,6 +741,14 @@ struct EnhancedFinPersonCredit: Decodable, Hashable, Identifiable, EnhancedFinPo
     var subtitle: String? { role.map(ItemStrings.localizedRole) ?? year.map(String.init) }
 }
 
+// MARK: - SyncPlay
+
+/// Un compte de `GET syncplay/invitable` : la photo se demande à Jellyfin par l'identifiant.
+struct SyncPlayInvitableUser: Decodable {
+    let id: String
+    let name: String
+}
+
 // MARK: - Erreurs
 
 /// Erreur renvoyée par le plugin.
@@ -751,12 +756,6 @@ struct EnhancedFinPersonCredit: Decodable, Hashable, Identifiable, EnhancedFinPo
 /// `status` vient toujours de la réponse HTTP ; `title` et `detail` du corps
 /// `ProblemDetails` (RFC 7807) quand le serveur en fournit un — ce qui est le cas
 /// de toutes les erreurs métier, via le helper `problem()` du controller de base.
-/// Un compte de `GET syncplay/invitable` : la photo se demande à Jellyfin par l'identifiant.
-struct SyncPlayInvitableUser: Decodable {
-    let id: String
-    let name: String
-}
-
 struct EnhancedFinProblem: Error, Hashable, LocalizedError {
 
     let status: Int

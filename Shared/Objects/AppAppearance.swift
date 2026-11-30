@@ -35,11 +35,11 @@ enum AppAppearance: String, CaseIterable, Displayable, Storable {
     var displayTitle: String {
         switch self {
         case .standard:
-            "Default"
+            String(localized: "Default", table: "SweetFin")
         case .standardPurple:
-            "Default - Purple"
+            String(localized: "Default - Purple", table: "SweetFin")
         case .dark:
-            "Dark"
+            String(localized: "Dark", table: "SweetFin")
         }
     }
 }

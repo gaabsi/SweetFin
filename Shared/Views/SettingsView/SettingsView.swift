@@ -16,6 +16,9 @@ struct SettingsView: View {
     #if os(iOS)
     @Default(.userAppearance)
     private var appearance
+    #else
+    @Default(.Customization.tabBarPlacement)
+    private var tabBarPlacement
     #endif
 
     // SweetFin : l'accent **résolu**, posé par le thème. Lecture seule — il n'est
@@ -118,15 +121,24 @@ struct SettingsView: View {
 
     // MARK: - Customization Section
 
+    /// SweetFin : Apparence, Accueil, Lecteur vidéo (et la barre d'onglets sur tvOS) directement
+    /// ici. ❌ Page « Avancé » (2026-11-15 → 2026-11-29) : l'Accueil, réglage courant, y était
+    /// caché ; sans lui il n'y restait que le Lecteur vidéo.
     @ViewBuilder
     private var customizeSection: some View {
         Section {
             #if os(iOS)
             Picker(L10n.appearance, selection: $appearance)
+            #else
+            ListRowMenu(L10n.tabBar, selection: $tabBarPlacement)
             #endif
 
-            ChevronButton(L10n.advanced) {
-                router.route(to: .advancedSettings)
+            ChevronButton(L10n.home) {
+                router.route(to: .homeSettings)
+            }
+
+            ChevronButton(L10n.videoPlayer) {
+                router.route(to: .playerSettings)
             }
         } header: {
             Text(L10n.customize)

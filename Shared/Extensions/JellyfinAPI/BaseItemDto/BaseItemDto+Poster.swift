@@ -15,6 +15,16 @@ import SwiftUI
 
 extension BaseItemDto: Poster {
 
+    /// « Vu », sinon l'avancement (« 40 % »), comme la coche et la barre de l'affiche.
+    var accessibilityStateValue: String? {
+        if userData?.isPlayed == true { return L10n.played }
+        return progressPercentage.map { $0.formatted(.percent.precision(.fractionLength(0))) }
+    }
+
+    var hasTitledArtwork: Bool {
+        [.movie, .series, .boxSet].contains(type)
+    }
+
     struct Environment: WithDefaultValue, WithImageSourceOptions, WithViewContext {
 
         var maxWidth: CGFloat?
@@ -469,6 +479,31 @@ private struct BaseItemDtoPosterLabel: View {
     let item: BaseItemDto
 
     var body: some View {
+        if isInContinueWatching {
+            continueWatchingLabel
+        } else {
+            standardLabel
+        }
+    }
+
+    private var continueWatchingLabel: some View {
+        Text(item.continueWatchingDetail)
+            .font(.footnote)
+            .fontWeight(.medium)
+            .foregroundStyle(Design.Palette.secondaryLabel)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: Alignment(horizontal: appearanceAlignment, vertical: .center))
+    }
+
+    @Default(.appearance)
+    private var appearance
+
+    private var appearanceAlignment: HorizontalAlignment {
+        appearance.tokens.posterLabelAlignment
+    }
+
+    @ViewBuilder
+    private var standardLabel: some View {
         switch item.type {
         case .episode:
             Label {
@@ -482,13 +517,6 @@ private struct BaseItemDtoPosterLabel: View {
                 // SweetFin : pas de « S1:E22 · Épisode 22 ».
                 if !item.hasPlaceholderEpisodeTitle {
                     Text(item.displayTitle)
-                }
-            }
-        case .movie where isInContinueWatching:
-            Label {
-                Text(item.displayTitle)
-                if let year = item.productionYear {
-                    Text(String(year))
                 }
             }
         case .season:
@@ -609,5 +637,28 @@ private struct BaseItemDtoPosterLabel: View {
                 .frame(maxWidth: .infinity, alignment: Alignment(horizontal: tokens.posterLabelAlignment, vertical: .center))
             }
         }
+    }
+}
+
+extension BaseItemDto {
+
+    /// Continuer de regarder (2026-11-29) : le logo sur l'image porte le titre ; dessous, une
+    /// ligne qui dit lequel : « Saison 1 · Épisode 22 » pour un épisode, l'année pour un film.
+    /// Texte complet en secondaire (choix de design) : ❌ « S1:E22 » en secondaire, trop
+    /// discret ; ❌ complet en blanc, trop appuyé.
+    var continueWatchingDetail: String {
+        if type == .episode, let season = parentIndexNumber, let episode = indexNumber {
+            return HomeStrings.seasonEpisode(season, episode)
+        }
+        return productionYear.map(String.init) ?? ""
+    }
+
+    /// Ce que lit VoiceOver sur une tuile de Continuer de regarder : ce qu'on voit, logo puis
+    /// ligne grise (« Heavy Knight, Saison 1 · Épisode 22 »). ❌ Le titre de l'épisode, lu
+    /// avant : absent de l'écran, et ne dit pas quelle série relancer.
+    var continueWatchingAccessibilityLabel: String {
+        [seriesName ?? displayTitle, continueWatchingDetail]
+            .filter(\.isNotEmpty)
+            .joined(separator: ", ")
     }
 }

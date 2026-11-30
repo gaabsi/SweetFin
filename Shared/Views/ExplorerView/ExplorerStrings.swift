@@ -18,16 +18,18 @@ enum ExplorerStrings {
 
     static let explore = String(localized: "Explore", table: "SweetFin")
     static let toRate = String(localized: "To Rate", table: "SweetFin")
-    /// Titre de la section de l'Explorer.
+    /// « Ma liste » : rangée de l'Accueil, page `WatchlistPage`, réglages de l'Accueil.
     static let watchlistSection = String(localized: "My Watchlist", table: "SweetFin")
 
     /// Libellé du bouton de la barre d'actions. Distinct du titre de section :
     /// « Ma watchlist » se lit comme un lieu, pas comme une action à déclencher.
     static let watchlistButton = String(localized: "Watchlist", table: "SweetFin")
     static let myRatings = String(localized: "My Ratings", table: "SweetFin")
+    /// Bout de ligne d'un en-tête de section qui a une suite (`ExplorerSectionHeader`).
+    static let seeAll = String(localized: "See All", table: "SweetFin")
 
     static let emptyTitle = String(localized: "Nothing to Explore", table: "SweetFin")
-    static let emptyMessage = String(localized: "Rate a title or add it to your watchlist to see it here.", table: "SweetFin")
+    static let emptyMessage = String(localized: "Rate a title to see it here.", table: "SweetFin")
 
     static let unavailableTitle = String(localized: "EnhancedFin Unavailable", table: "SweetFin")
     static let unavailableMessage = String(localized: "The EnhancedFin plugin did not respond. Check that it is installed on this server.", table: "SweetFin")
@@ -52,14 +54,6 @@ enum ExplorerStrings {
     static let animesOnly = String(localized: "Anime", table: "SweetFin")
 
     static let trending = String(localized: "Trending", table: "SweetFin")
-
-    /// Titre de l'écran ouvert depuis une tuile de catégorie.
-    ///
-    /// Parametres :
-    /// - category (String) : libellé de la catégorie
-    static func watchlistCategory(_ category: String) -> String {
-        String(localized: "My Watchlist · \(category)", table: "SweetFin")
-    }
 
     static let filmography = String(localized: "Filmography", table: "SweetFin")
     static let sortByPopularity = String(localized: "Popularity", table: "SweetFin")

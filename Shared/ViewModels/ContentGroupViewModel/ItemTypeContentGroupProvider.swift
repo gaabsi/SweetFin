@@ -13,6 +13,8 @@ struct ItemTypeContentGroupProvider: ContentGroupProvider {
 
     struct Environment: WithDefaultValue {
         var filters: ItemFilterCollection
+        /// SweetFin : `true` pour la recherche native (homonymes, remakes).
+        var showsLabels: Bool? = nil
 
         static var `default`: Self {
             .init(filters: .init())
@@ -60,7 +62,8 @@ struct ItemTypeContentGroupProvider: ContentGroupProvider {
             return PosterGroup(
                 id: "\(parent?.id ?? "unknown")-\(itemType.rawValue)",
                 library: library,
-                posterDisplayType: itemType.preferredPosterDisplayType
+                posterDisplayType: itemType.preferredPosterDisplayType,
+                environment: .init(showsLabels: environment.showsLabels)
             )
         }
     }

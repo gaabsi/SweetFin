@@ -226,7 +226,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter à ma watchlist"
+            "value": "Ajouter à ma liste"
           }
         }
       }
@@ -357,16 +357,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Casting"
-          }
-        }
-      }
-    },
-    "Close": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fermer"
           }
         }
       }
@@ -776,17 +766,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ma watchlist"
-          }
-        }
-      }
-    },
-    "My Watchlist · %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ma watchlist · %@"
+            "value": "Ma liste"
           }
         }
       }
@@ -1016,7 +996,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Langue audio préférée"
+            "value": "Langue audio"
           }
         }
       }
@@ -1026,7 +1006,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Langue des sous-titres préférée"
+            "value": "Langue des sous-titres"
           }
         }
       }
@@ -1071,12 +1051,12 @@
         }
       }
     },
-    "Rate a title or add it to your watchlist to see it here.": {
+    "Rate a title to see it here.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Note un média ou ajoute-le à ta watchlist pour le voir apparaître ici."
+            "value": "Note un média pour le voir apparaître ici."
           }
         }
       }
@@ -1116,7 +1096,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer de ma watchlist"
+            "value": "Retirer de ma liste"
           }
         }
       }
@@ -1366,7 +1346,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Watchlist"
+            "value": "Ma liste"
           }
         }
       }
@@ -1401,32 +1381,92 @@
         }
       }
     },
-    "My List": {
+    "Dark": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ma liste"
+            "value": "Sombre"
           }
         }
       }
     },
-    "Hidden": {
+    "Default": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masquée"
+            "value": "Par défaut"
           }
         }
       }
     },
-    "Top Row": {
+    "Default - Purple": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rangée du haut"
+            "value": "Par défaut – Violet"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replié"
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplié"
+          }
+        }
+      }
+    },
+    "Move Down": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descendre"
+          }
+        }
+      }
+    },
+    "Move Up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monter"
+          }
+        }
+      }
+    },
+    "Season %lld · Episode %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saison %1$lld · Épisode %2$lld"
+          }
+        }
+      }
+    },
+    "See All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout voir"
           }
         }
       }

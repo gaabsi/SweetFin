@@ -143,7 +143,6 @@ final class SyncPlayManager: ObservableObject {
         return try await userSession.client.send(Paths.syncPlayGetGroups).value
     }
 
-    /// Les comptes actifs du serveur (`GET /Users` n'exige pas d'être admin).
     /// Les comptes à proposer dans la feuille d'invitation : ceux des cercles SyncPlay du
     /// plugin. Plugin antérieur aux cercles (404) : tous les comptes actifs, sauf les
     /// administrateurs (jamais proposés).

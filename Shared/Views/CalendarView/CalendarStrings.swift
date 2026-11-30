@@ -27,6 +27,9 @@ enum CalendarStrings {
 
     static let myFollows = String(localized: "Following", table: "SweetFin")
     static let unfollow = String(localized: "Unfollow", table: "SweetFin")
+    /// VoiceOver : état de la liste « Mes suivis ».
+    static let expanded = String(localized: "Expanded", table: "SweetFin")
+    static let collapsed = String(localized: "Collapsed", table: "SweetFin")
 
     /// Une série terminée, ou dont la suite n'est pas encore annoncée.
     static let noNextAirDate = String(localized: "No Date Announced", table: "SweetFin")

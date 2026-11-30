@@ -14,6 +14,8 @@ struct PosterGroup<Library: PagingLibrary>: ContentGroup where Library.Element: 
 
         var isHeaderButtonEnabled: Bool = true
         var viewContext: ViewContext = .init()
+        /// SweetFin : titres sous les affiches, `nil` = règle de `PosterButton`.
+        var showsLabels: Bool? = nil
 
         static var `default`: Self {
             .init()

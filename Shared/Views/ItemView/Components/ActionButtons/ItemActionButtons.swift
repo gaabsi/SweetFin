@@ -6,19 +6,16 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
-import Defaults
 import SwiftUI
 
-// SweetFin : tuile neutre quel que soit l'état ; ❌ `ItemActionButton.activeColor` (une
-// couleur par bouton) supprimé, l'état se lit à l'icône.
-struct ItemActionButtonLabelStyle: LabelStyle {
+private struct ItemActionButtonLabelStyle: LabelStyle {
 
     private var iconSize: CGFloat {
         UIDevice.isTV ? 40 : 24
     }
 
     /// SweetFin : même tuile allumé ou éteint ; l'état se lit à l'icône (`ItemStateSymbols`).
-    /// ❌ Tuile à la couleur de la note / de l'action (vert, cyan, violet).
+    /// ❌ Tuile à la couleur de la note / de l'action (vert, cyan, violet), ❌ `activeColor`.
     private let tint = Color.gray.opacity(0.15)
 
     func makeBody(configuration: Configuration) -> some View {

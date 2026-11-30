@@ -119,23 +119,21 @@ extension Defaults.Keys {
         }
 
         enum Home {
-            // SweetFin : sections optionnelles de l'Accueil (la media bar et « Continuer
-            // de regarder » sont imposées). Anciens noms de clé gardés : un compte retrouve
-            // son choix.
-            /// Rangée sous la media bar. `nil` : jamais choisi, voir `HomeTopRow.current`.
-            static var topRow: Key<HomeTopRow?> {
-                UserKey("homeTopRow", default: nil)
+            /// Sections de l'Accueil, dans l'ordre, avec leur interrupteur. `nil` : jamais
+            /// réglé, voir `HomeSectionSetting.current`.
+            static var sections: Key<[HomeSectionSetting]?> {
+                UserKey("homeSections", default: nil)
             }
 
-            /// Ancien interrupteur « Mes médias », lu seulement pour reprendre le choix
-            /// d'un compte (`HomeTopRow.current`).
+            /// Interrupteurs de la 1.1, lus seulement pour reprendre le choix d'un compte
+            /// (`HomeSection.isEnabledByDefault`).
             static var legacyShowLibraries: Key<Bool> {
                 UserKey("homeShowLibraries", default: true)
             }
 
-            /// Désactivé par défaut depuis la 1.2 (choix de design). Place réservée aux
-            /// recommandations.
-            static var showRecentlyAdded: Key<Bool> {
+            /// Désactivé par défaut depuis la 1.2 (choix de design) ; lu seulement pour reprendre
+            /// le choix d'un compte 1.1.
+            static var legacyShowRecentlyAdded: Key<Bool> {
                 UserKey("showRecentlyAdded", default: false)
             }
 

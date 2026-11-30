@@ -31,7 +31,8 @@ struct SyncPlayBarButton: View {
             // L'icône `Groups` de jellyfin-web : les silhouettes de derrière plus sombres.
             Image(systemName: "person.3.fill")
                 .symbolRenderingMode(.hierarchical)
-                .font(.system(size: 10, weight: .semibold))
+                // Taille de la barre (❌ 10 pt : perdu dans la bulle de 44 pt).
+                .font(.body.weight(.semibold))
                 .foregroundStyle(manager.group == nil ? Color.primary : Color.accentColor)
         }
         .buttonStyle(.plain)
@@ -68,11 +69,9 @@ struct SyncPlaySheet: View {
             }
             .navigationTitle(manager.group?.groupName ?? SyncPlayStrings.title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(SyncPlayStrings.close) { dismiss() }
-                }
-            }
+            // Le X rond des autres feuilles (Réglages). ❌ Texte « Fermer » à droite : deux
+            // conventions de fermeture dans l'app.
+            .navigationBarCloseButton { dismiss() }
             // Relu à chaque sortie de groupe : la liste change avec.
             .task(id: manager.groupID) {
                 guard manager.group == nil else { return }

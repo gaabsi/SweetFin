@@ -233,7 +233,7 @@ extension VideoPlayer.UIVideoPlayerContainerViewController {
                 .padding(.top, EdgeInsets.edgeInsets.bottom / (UIDevice.isTV ? 2 : 1))
                 .animation(Design.Motion.presence(isPresentingOverlay, reduceMotion: reduceMotion), value: isPresentingOverlay)
                 .animation(.linear(duration: 0.1), value: isScrubbing)
-                .animation(Design.Motion.standard, value: currentSupplements)
+                .animation(Design.Motion.adaptive(Design.Motion.standard, reduceMotion: reduceMotion), value: currentSupplements)
             }
             .withViewContext(.isOverComplexContent)
             .onReceive(manager.$supplements) { newValue in

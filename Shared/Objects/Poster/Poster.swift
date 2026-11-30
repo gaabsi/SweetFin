@@ -25,6 +25,14 @@ protocol Poster: Displayable, Hashable, Identifiable, SystemImageable {
     /// Optional subtitle when used as a poster
     var subtitle: String? { get }
 
+    /// SweetFin : l'affiche portrait porte déjà le titre (film, série, collection) :
+    /// pas de titre ni d'année dessous, sauf demande explicite (`PosterButton`).
+    var hasTitledArtwork: Bool { get }
+
+    /// SweetFin : ce que les pastilles de l'affiche disent (note, « Vu », avancement), lu par
+    /// VoiceOver en valeur du bouton. ❌ Libellé seul : pastilles muettes.
+    var accessibilityStateValue: String? { get }
+
     func resolveEnvironment(_ environment: EnvironmentValues) -> Environment
 
     @ImageSourceBuilder
@@ -110,6 +118,14 @@ extension Poster where OverlayBody == EmptyView {
 extension Poster {
 
     var subtitle: String? {
+        nil
+    }
+
+    var hasTitledArtwork: Bool {
+        false
+    }
+
+    var accessibilityStateValue: String? {
         nil
     }
 

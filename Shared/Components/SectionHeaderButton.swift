@@ -8,10 +8,13 @@
 
 import SwiftUI
 
-/// SweetFin : titre de section cliquable, partagé par l'Accueil
-/// (`PosterHStackLibrarySection`) et l'Explorer (`ExplorerSectionHeader`).
+/// SweetFin : **le** titre de section cliquable de l'app (rangées de bibliothèques, Casting,
+/// Explorer et Ma liste via `ExplorerSectionHeader`).
 ///
-/// - iOS : titre et chevron accolés, chevron en `.secondary` ;
+/// - iOS : en-tête entier tappable, chevron nu **en bout de ligne** (code iOS « ouvre une
+///   page », comme une ligne de Réglages), retour d'appui `.pressScale`. ❌ Chevron collé au
+///   titre : trop discret, et deux dessins pour la même action ; ❌ pastille « › » (se lit
+///   « faire défiler ») ; ❌ grille (« changer l'affichage ») ; ❌ « Tout voir », « + », « … ».
 /// - tvOS : le titre seul ; au focus, pastille de verre et chevron. ❌ Le style de bouton
 ///   par défaut de tvOS : un pavé gris, sans rapport avec les en-têtes de l'Accueil.
 struct SectionHeaderButton<Title: View>: View {
@@ -26,18 +29,25 @@ struct SectionHeaderButton<Title: View>: View {
             #if os(tvOS)
             title
             #else
-            HStack(spacing: 3) {
+            HStack(alignment: .firstTextBaseline) {
                 title
 
-                Image(systemName: "chevron.forward")
-                    .font(.title3)
+                Spacer(minLength: 12)
+
+                Image(systemName: "chevron.right")
+                    .font(.body)
+                    .fontWeight(.semibold)
                     .foregroundStyle(.secondary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
             #endif
         }
         .foregroundStyle(.primary, .secondary)
         #if os(tvOS)
         .buttonStyle(TVHeaderButtonStyle())
+        #else
+        .buttonStyle(.pressScale)
         #endif
     }
 }

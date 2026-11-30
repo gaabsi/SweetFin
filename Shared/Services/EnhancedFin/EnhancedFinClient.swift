@@ -281,16 +281,16 @@ final class EnhancedFinClient {
 
     // MARK: - SyncPlay
 
-    /// Invite un utilisateur dans mon groupe SyncPlay (l'expéditeur est tiré du jeton).
-    ///
-    /// Output :
-    /// - delivered (Bool) : faux si la personne n'a aucun appareil connecté
     /// Les comptes que je peux inviter : membres de mes cercles SyncPlay, sans
     /// administrateurs (règle du serveur, `GET syncplay/invitable`).
     func syncPlayInvitableUsers() async throws -> [SyncPlayInvitableUser] {
         try await send(Request(path: "syncplay/invitable"))
     }
 
+    /// Invite un utilisateur dans mon groupe SyncPlay (l'expéditeur est tiré du jeton).
+    ///
+    /// Output :
+    /// - delivered (Bool) : faux si la personne n'a aucun appareil connecté
     func inviteToSyncPlay(groupID: String, userID: String) async throws -> Bool {
         let response: SyncPlayInviteResponse = try await send(Request(
             path: "syncplay/invite",

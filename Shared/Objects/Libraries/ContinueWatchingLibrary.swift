@@ -365,14 +365,16 @@ struct ContinueWatchingLibrary: BaseItemKindLibrary {
                 season: entry.season,
                 episode: entry.episode,
                 name: entry.episodeName,
-                backdropURL: entry.backdropUrl
+                backdropURL: entry.backdropUrl,
+                logoURL: entry.logoUrl
             )
             : EnhancedFinSyntheticItem.make(
                 mediaKey: entry.mediaKey,
                 title: entry.title,
                 year: entry.year,
                 posterURL: entry.posterUrl,
-                backdropURL: entry.backdropUrl
+                backdropURL: entry.backdropUrl,
+                logoURL: entry.logoUrl
             )
 
         // `lastPlayedDate` sert au tri, et le range au même endroit que pour les

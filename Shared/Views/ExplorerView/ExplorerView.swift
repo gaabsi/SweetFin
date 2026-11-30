@@ -10,12 +10,12 @@ import SwiftUI
 
 /// Onglet Explorer — miroir natif de l'onglet Explorer du front web.
 ///
-/// Ordre des sections repris tel quel : recherche, « à noter », watchlist,
-/// tendances, mes notes.
+/// Ordre des sections repris du web : recherche, « à noter », tendances, mes notes.
+/// ❌ La watchlist : elle vit sur l'Accueil seulement (« Ma liste », 2026-11-29).
 ///
 /// Dispositions alignées sur le web : grille qui se réagence pour « à noter » et les
-/// résultats de recherche (`vertical-wrap`), rails horizontaux pour la watchlist,
-/// les tendances et l'aperçu des notes (`jr-hscroll`).
+/// résultats de recherche (`vertical-wrap`), rails horizontaux pour les tendances et
+/// l'aperçu des notes (`jr-hscroll`).
 ///
 /// Remplace entièrement l'ancien onglet « Médias ».
 struct ExplorerView: View {
@@ -105,7 +105,8 @@ struct ExplorerView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 60)
         } else {
-            ExplorerPosterGrid(items: viewModel.searchResults)
+            // Seul endroit avec titre et année : homonymes et remakes.
+            ExplorerPosterGrid(items: viewModel.searchResults, showsLabels: true)
         }
     }
 
@@ -132,10 +133,6 @@ struct ExplorerView: View {
 
             if viewModel.pending.isNotEmpty {
                 pendingSection
-            }
-
-            if viewModel.watchlist.isNotEmpty {
-                watchlistSection
             }
 
             if viewModel.isTrendingEnabled {
@@ -171,51 +168,6 @@ struct ExplorerView: View {
                 count: viewModel.pending.count
             ) {
                 router.route(to: .explorerPending(items: viewModel.pending))
-            }
-        }
-    }
-
-    // MARK: - Watchlist
-
-    /// Un sélecteur de rayon et un rail, plutôt que trois tuiles à ouvrir.
-    ///
-    /// Les tuiles « éventail » du front web ne se transposent pas ici : ramenées au
-    /// tiers d'un écran mobile, leurs affiches tombaient à 34 pt — assez pour un
-    /// ornement, pas pour reconnaître un titre. On payait donc **deux** taps pour
-    /// atteindre un média, contre un seul ici.
-    ///
-    /// Mêmes quatre filtres que les tendances, dans le même ordre : les deux
-    /// sélecteurs se suivent à l'écran et s'apprennent alors une seule fois. « Tout »
-    /// par défaut y montre les derniers ajouts, tous types confondus ; la liste
-    /// complète reste à un tap, par « Voir plus ».
-    @ViewBuilder
-    private var watchlistSection: some View {
-        ContentGroupSection {
-            VStack(alignment: .leading, spacing: 12) {
-                ExplorerFilterPicker(
-                    title: ExplorerStrings.watchlistSection,
-                    selection: Binding(
-                        get: { viewModel.watchlistFilter },
-                        set: { viewModel.selectWatchlistFilter($0) }
-                    )
-                )
-
-                PosterHStack(
-                    elements: viewModel.watchlistItems,
-                    displayType: .portrait,
-                    size: .small
-                ) { item, namespace in
-                    router.openEnhancedFin(item, in: namespace)
-                }
-            }
-        } header: {
-            ExplorerSectionHeader(title: ExplorerStrings.watchlistSection) {
-                router.route(
-                    to: .explorerWatchlist(
-                        filter: viewModel.watchlistFilter,
-                        items: viewModel.watchlistItems
-                    )
-                )
             }
         }
     }
@@ -293,7 +245,6 @@ struct ExplorerView: View {
     /// elles ont chargé, l'Explorer a quelque chose à montrer même à un profil neuf.
     private var isEmpty: Bool {
         viewModel.pending.isEmpty
-            && viewModel.watchlist.isEmpty
             && viewModel.ratings.isEmpty
             && viewModel.trending.isEmpty
     }

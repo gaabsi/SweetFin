@@ -33,6 +33,15 @@ struct PosterHStack<
     // Optionnel et nul par défaut : aucun appelant existant n'est touché.
     var onReachedTrailingEdge: (() -> Void)? = nil
 
+    /// SweetFin : titres sous les affiches, `nil` = règle de `PosterButton`.
+    var showsLabels: Bool? = nil
+
+    /// SweetFin : contexte posé **dans** chaque cellule, et non sur la rangée :
+    /// `CollectionHStack` mesure une cellule hors de l'environnement de la rangée, un
+    /// libellé qui dépend du contexte y serait mesuré dans sa forme par défaut (vide
+    /// sous les tuiles de Continuer de regarder).
+    var cellContext: ViewContext = []
+
     let action: (Data.Element, Namespace.ID) -> Void
 
     private var layout: CollectionHStackLayout {
@@ -103,10 +112,12 @@ struct PosterHStack<
             PosterButton(
                 item: item,
                 displayType: displayType,
-                size: size
+                size: size,
+                showsLabel: showsLabels
             ) { namespace in
                 action(item, namespace)
             }
+            .withViewContext(cellContext)
         }
         .clipsToBounds(false)
         .insets(horizontal: horizontalInset)

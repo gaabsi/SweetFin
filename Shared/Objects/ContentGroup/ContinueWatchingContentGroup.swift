@@ -67,13 +67,15 @@ struct ContinueWatchingContentGroup: ContentGroup {
                 // `.small` : deux tuiles par écran. `.medium` en donnait 1,5, énormes
                 // pour une liste qu'on parcourt.
                 displayType: .landscape,
-                size: .small
+                size: .small,
+                // `isInResume` : barre de progression sans temps restant.
+                // `isInContinueWatching` : logo sur la tuile, « Saison 1 · Épisode 22 »
+                // dessous, menu d'appui long de ce rail. Dans la cellule, pour que la
+                // mesure de la rangée voie le même libellé (sinon, vide dessous).
+                cellContext: [.isInResume, .isInContinueWatching]
             ) { item, _ in
                 router.play(item)
             }
-            // `isInResume` : barre de progression et libellé « S1E4 » sur les tuiles.
-            // `isInContinueWatching` : le menu d'appui long de ce rail.
-            .withViewContext([.isInResume, .isInContinueWatching])
         }
 
         private var emptySlots: some View {

@@ -79,21 +79,6 @@ extension Router.Wrapper {
 
 extension NavigationRoute {
 
-    /// Un rayon de watchlist en pleine page.
-    ///
-    /// Les items sont passés tels quels : l'Explorer les a déjà chargés, et les
-    /// redemander afficherait un écran vide le temps d'une requête pour un contenu
-    /// déjà en main.
-    @MainActor
-    static func explorerWatchlist(
-        filter: WatchlistFilter,
-        items: [EnhancedFinWatchlistItem]
-    ) -> NavigationRoute {
-        NavigationRoute(id: "explorer-watchlist-\(filter.rawValue)") {
-            ExplorerPosterGrid(title: filter.pageTitle, items: items)
-        }
-    }
-
     /// Tout ce qui reste à noter, quand l'aperçu de l'Explorer ne suffit plus.
     @MainActor
     static func explorerPending(items: [EnhancedFinPendingRating]) -> NavigationRoute {
@@ -141,13 +126,6 @@ extension NavigationRoute {
             withNamespace: { .push(.zoom(sourceID: "item", namespace: $0)) }
         ) {
             ItemView(provider: provider)
-        }
-    }
-
-    /// L'écran « Avancé » du fork, voir `AdvancedSettingsView`.
-    static var advancedSettings: NavigationRoute {
-        NavigationRoute(id: "advancedSettings") {
-            AdvancedSettingsView()
         }
     }
 

@@ -12,15 +12,12 @@ import SwiftUI
 /// Alimente l'onglet Explorer depuis le plugin EnhancedFin.
 ///
 /// Reprend les sections de l'onglet Explorer du front web, dans son ordre :
-/// recherche, « à noter », watchlist, tendances, mes notes.
+/// recherche, « à noter », tendances, mes notes. Ma liste est sur l'Accueil seulement.
 @MainActor
 final class ExplorerViewModel: ViewModel {
 
     @Published
     private(set) var pending: [EnhancedFinPendingRating] = []
-
-    @Published
-    private(set) var watchlist: [EnhancedFinWatchlistItem] = []
 
     @Published
     private(set) var ratings: [EnhancedFinRating] = []
@@ -111,11 +108,10 @@ final class ExplorerViewModel: ViewModel {
         guard let client = userSession?.enhancedFinClient else { return }
 
         async let pending = Self.attempt { try await client.pendingRatings().items }
-        async let watchlist = Self.attempt { try await client.watchlist().items }
         async let ratings = Self.attempt { try await client.ratings().items }
         async let trending = Self.attempt { try await client.trending(filter: .all) }
 
-        let (p, w, r, t) = await (pending, watchlist, ratings, trending)
+        let (p, r, t) = await (pending, ratings, trending)
 
         // Annulée (onglet quitté pendant le chargement), toutes les requêtes échouent
         // en « annulé » : ce n'est pas le plugin qui manque. On garde l'état affiché
@@ -123,7 +119,6 @@ final class ExplorerViewModel: ViewModel {
         guard !Task.isCancelled else { return }
 
         self.pending = p.value ?? []
-        self.watchlist = w.value ?? []
         self.ratings = r.value ?? []
 
         if let page = t.value {
@@ -133,7 +128,7 @@ final class ExplorerViewModel: ViewModel {
 
         // Toutes en échec = le plugin ne répond pas (absent du serveur, ou en
         // erreur). Une seule en échec est un incident local qu'on ne remonte pas.
-        error = (p.value == nil && w.value == nil && r.value == nil && t.value == nil)
+        error = (p.value == nil && r.value == nil && t.value == nil)
             ? p.error
             : nil
 
@@ -275,29 +270,6 @@ final class ExplorerViewModel: ViewModel {
 
             isSearching = false
         }
-    }
-
-    // MARK: - Watchlist
-
-    /// Rayon affiché.
-    ///
-    /// ``WatchlistFilter/all`` par défaut, comme les tendances : à l'ouverture, voir
-    /// ses derniers ajouts tous types confondus renseigne davantage qu'un rayon
-    /// choisi arbitrairement.
-    @Published
-    private(set) var watchlistFilter: WatchlistFilter = .all
-
-    /// Les entrées du rayon courant.
-    ///
-    /// Filtrées à la volée, sans regroupement conservé : la watchlist tient en
-    /// mémoire et se compte en dizaines d'entrées. Contrairement aux tendances,
-    /// changer de rayon ne déclenche donc **aucun appel**.
-    var watchlistItems: [EnhancedFinWatchlistItem] {
-        watchlist.filter(watchlistFilter.accepts)
-    }
-
-    func selectWatchlistFilter(_ filter: WatchlistFilter) {
-        watchlistFilter = filter
     }
 
     // MARK: - Outils

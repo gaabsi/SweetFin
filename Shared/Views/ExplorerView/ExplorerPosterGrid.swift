@@ -12,7 +12,7 @@ import SwiftUI
 ///
 /// Disposition reprise du `vertical-wrap` du front web, et partagée par toutes les
 /// listes du fork : sections de l'Explorer, résultats de recherche, filmographie,
-/// drill-down d'une catégorie de watchlist, « toutes mes notes ». Elles étaient
+/// Ma liste (`WatchlistPage`), « toutes mes notes ». Elles étaient
 /// écrites à l'identique à plusieurs endroits.
 ///
 /// ⚠️ `LazyVGrid` et non `CollectionVGrid` : cette dernière porte son propre
@@ -28,6 +28,9 @@ struct ExplorerPosterGrid<Item: EnhancedFinPosterItem>: View {
     var title: String? = nil
 
     let items: [Item]
+
+    /// Titres sous les affiches, `nil` = règle de `PosterButton` (sans).
+    var showsLabels: Bool? = nil
 
     var body: some View {
         if let title {
@@ -59,7 +62,8 @@ struct ExplorerPosterGrid<Item: EnhancedFinPosterItem>: View {
                 PosterButton(
                     item: item,
                     displayType: .portrait,
-                    size: .small
+                    size: .small,
+                    showsLabel: showsLabels
                 ) { namespace in
                     router.openEnhancedFin(item, in: namespace)
                 }

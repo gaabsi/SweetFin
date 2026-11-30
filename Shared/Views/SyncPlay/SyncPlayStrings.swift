@@ -22,7 +22,6 @@ enum SyncPlayStrings {
     static let leave = String(localized: "Leave Group", table: "SweetFin")
     static let offline = String(localized: "Offline", table: "SweetFin")
     static let noUsers = String(localized: "No One Else to Invite", table: "SweetFin")
-    static let close = String(localized: "Close", table: "SweetFin")
 
     static func invited(by name: String) -> String {
         String(localized: "\(name) invites you to watch together", table: "SweetFin")

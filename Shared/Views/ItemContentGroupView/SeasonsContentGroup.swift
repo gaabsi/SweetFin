@@ -118,42 +118,50 @@ private struct SeasonCard: View {
         season.progress == 1
     }
 
-    /// Sous le nom, comme sous toutes les affiches de l'app : l'année, ou « En cours ».
+    /// Pastille de l'affiche : l'année, ou « En cours ».
     private var subtitle: String? {
         season.isAiring ? ItemStrings.airing : season.year.map(String.init)
     }
 
     var body: some View {
         VStack(alignment: appearance.tokens.posterLabelAlignment, spacing: 6) {
-            // SweetFin (maquettes G puis H, 2026-11-27) : sur l'affiche, seulement l'état
-            // (barre, coche) comme sur toutes les affiches ; dessous, nom et année au style des
-            // libellés d'affiches (`BaseItemDto+Poster`). ❌ « 21/26 vus » en texte : comptait
-            // les épisodes à venir. ❌ Pastille année / « En cours » sur l'affiche : seule
-            // affiche de l'app datée ainsi (incohérent avec la recherche). ❌ Ligne
-            // « Ép. 6 dimanche » : chargeait le visuel.
+            // Pastille année / « En cours » en haut à gauche de l'affiche, nom seul dessous
+            // (2026-11-29). Historique : maquette H (2026-11-27) l'avait retirée (seule affiche
+            // datée ainsi). ❌ « 21/26 vus » en texte : comptait les
+            // épisodes à venir. ❌ Ligne « Ép. 6 dimanche » : chargeait le visuel.
             FixedImage(source: season.poster, size: SeasonsLayout.poster)
+                .overlay(alignment: .topLeading) { badge }
                 .overlay(alignment: .bottom) { progressBar }
                 .overlay(alignment: .bottomTrailing) { watchedMark }
                 // La barre suit l'arrondi de l'image.
                 .clipShape(.rect(cornerRadius: FixedImage.cornerRadius))
 
-            VStack(alignment: appearance.tokens.posterLabelAlignment, spacing: 2) {
-                Text(season.name)
-                    .font(.footnote)
-                    .lineLimit(1)
-
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.caption)
-                        .fontWeight(.medium)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-            }
+            // Même style que la ligne de Continuer de regarder.
+            Text(season.name)
+                .font(.footnote)
+                .fontWeight(.medium)
+                .foregroundStyle(Design.Palette.secondaryLabel)
+                .lineLimit(1)
         }
         .frame(width: SeasonsLayout.poster.width)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
+    }
+
+    /// Pastille aux couleurs d'état, comme la coche « vu » (un état, pas une action : pas
+    /// d'accent). ❌ Noir translucide, texte blanc : autre code que la coche.
+    @ViewBuilder
+    private var badge: some View {
+        if let subtitle {
+            Text(subtitle)
+                .font(.caption2)
+                .fontWeight(.semibold)
+                .foregroundStyle(Design.Palette.onState)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(Design.Palette.state, in: .capsule)
+                .padding(6)
+        }
     }
 
     /// Avancement sur les épisodes sortis, la barre des autres affiches ; rien si rien de
@@ -179,7 +187,7 @@ private struct SeasonCard: View {
         [
             season.name,
             subtitle,
-            (season.airedCount ?? season.episodeCount).map { ItemStrings.watchedCount(season.watchedCount, of: $0) },
+            season.releasedCount.map { ItemStrings.watchedCount(season.watchedCount, of: $0) },
         ]
         .compactMap(\.self)
         .joined(separator: ", ")

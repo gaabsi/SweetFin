@@ -11,7 +11,7 @@ import FactoryKit
 import JellyfinAPI
 import SwiftUI
 
-/// SweetFin : Réglages → Avancé → Lecteur vidéo, à la place du
+/// SweetFin : Réglages → Lecteur vidéo, à la place du
 /// `VideoPlayerSettingsView` d'upstream.
 ///
 /// Seulement ce que l'utilisateur règle vraiment : la longueur des sauts, et ses
@@ -81,7 +81,7 @@ struct PlayerSettingsView: View {
         .onFirstAppear {
             viewModel.refresh()
         }
-        .navigationTitle(L10n.videoPlayer.localizedCapitalized)
+        .navigationTitle(L10n.videoPlayer)
         .topBarTrailing {
             if viewModel.background.is(.updating) || viewModel.background.is(.refreshing) {
                 ProgressView()

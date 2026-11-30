@@ -10,7 +10,7 @@ import SwiftUI
 
 /// SweetFin : icônes des boutons note / watchlist / suivi de la fiche (review 1.2, maquettes
 /// Q, R, S, 2026-11-28). Règles :
-/// - **même hauteur de corps** pour les trois, ajouts (« + », étoiles, ondes) autour ;
+/// - **même hauteur de corps** pour les trois, ajouts (« + », petit cœur, ondes) autour ;
 /// - **l'état se lit à la forme**, jamais à la couleur : blanc partout, éteint = contour,
 ///   allumé = plein. ❌ Tuiles vert / cyan / violet ; ❌ cœur à la couleur de la note
 ///   (« sans couleur rend sympa ») ;
@@ -27,16 +27,9 @@ enum ItemStateSymbols {
     /// cloche 50), son sommet pointu et ses ondes la faisaient paraître plus petite.
     static let bellOpticalScale: CGFloat = 1.10
 
-    /// Étoiles de « J'adore » (maquettes W et X, 2026-11-28), valables partout où le cœur
-    /// apparaît (bouton, menu, pastille des affiches) :
-    /// - taille ×1,5 : ❌ taille d'origine, invisible à 12 pt sur l'affiche ;
-    /// - un espace les détoure du cœur (part de la hauteur du cœur) pour qu'elles puissent
-    ///   mordre dessus sans s'y fondre ;
-    /// - opacité 75 % : teinte plus douce que le cœur. ❌ Gris : le menu affiche l'image en
-    ///   gabarit (une seule couleur), seule la transparence y survit.
-    static let sparkleScale: CGFloat = 1.5
-    static let sparkleGap: CGFloat = 0.087
-    static let sparkleOpacity: Double = 0.75
+    /// Cœur et signet un peu plus hauts que leur dessin d'origine, largeur inchangée : ils
+    /// paraissaient « tassés, larges et pas très hauts » (2026-11-29).
+    static let verticalStretch: CGFloat = 1.05
 
     /// Largeur / hauteur d'un symbole système : on fixe la hauteur et on laisse la largeur
     /// suivre. ❌ `scaledToFit` dans le cadre carré du bouton : un symbole large (cloche et
@@ -57,38 +50,42 @@ extension View {
 
 // MARK: - Note
 
-/// Cœur creux (pas noté), barré (je n'aime pas), plein (j'aime), plein étoilé (j'adore).
+/// Cœur creux (pas noté), barré (je n'aime pas), plein (j'aime), deux cœurs (j'adore).
 struct RatingSymbol: View {
 
     let score: EnhancedFinScore?
+
+    /// Compteur de taps « J'adore », tenu par le bouton : le cœur rebondit à chaque hausse.
+    /// ⚠️ Pas `onChange(of: score)` : l'état arrive **après** l'affichage (chargement), le cœur
+    /// rebondissait à la 1ʳᵉ ouverture de chaque fiche adorée, sans aucun geste (vécu).
+    var bounce = 0
+
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
 
     var body: some View {
         GeometryReader { proxy in
             let height = proxy.size.height * ItemStateSymbols.bodyRatio
 
             let name = score?.systemImage ?? "heart"
+            // Tous les cœurs à la même **largeur** : le barré est carré (la barre dépasse en haut
+            // et en bas), à hauteur égale son cœur était ~15 % plus petit.
+            let width = height * ItemStateSymbols.aspect(of: "heart.fill")
 
-            Image(systemName: name)
-                .resizable()
-                .stateSymbolFrame(name, height: height)
-                .mask {
-                    // Le cœur évidé sous les étoiles (+ l'espace qui les détoure).
-                    Rectangle()
-                        .overlay {
-                            if score == .loved {
-                                LovedSparkles(heartHeight: height, isCutout: true)
-                                    .blendMode(.destinationOut)
-                            }
-                        }
-                        .compositingGroup()
+            let size = CGSize(width: width, height: width / ItemStateSymbols.aspect(of: name) * ItemStateSymbols.verticalStretch)
+
+            Group {
+                if score == .loved {
+                    LovedHearts()
+                } else {
+                    Image(systemName: name)
+                        .resizable()
                 }
-                .overlay {
-                    if score == .loved {
-                        LovedSparkles(heartHeight: height, isCutout: false)
-                            .opacity(ItemStateSymbols.sparkleOpacity)
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(width: size.width, height: size.height)
+            // Animations réduites : valeur figée, aucun rebond.
+            .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? 0 : bounce)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
@@ -96,8 +93,7 @@ struct RatingSymbol: View {
 extension RatingSymbol {
 
     /// Le même cœur en image, pour les menus : un menu iOS n'affiche qu'une image, pas une vue.
-    /// ❌ `Label(…, systemImage:)` : « J'aime » et « J'adore » y avaient le même cœur, sans
-    /// étoiles (vécu). Image en gabarit : le menu la teinte comme ses autres symboles.
+    /// ❌ `Label(…, systemImage:)` : « J'aime » et « J'adore » y avaient le même cœur (vécu). Image en gabarit : le menu la teinte comme ses autres symboles.
     ///
     /// Parametres :
     /// - score (EnhancedFinScore) : la note à dessiner
@@ -114,66 +110,72 @@ extension RatingSymbol {
     }
 }
 
-/// Trois étoiles « + » qui mordent sur le bord du cœur (« J'adore »). ❌ Couleur : la forme
-/// suffit. Réglages communs dans `ItemStateSymbols` (`sparkle…`).
-private struct LovedSparkles: View {
+/// « J'adore » : un grand cœur et un petit qui le chevauche en bas à droite, détouré d'un
+/// espace ; plein, une couleur (2026-11-29, inspiré d'une icône « cœurs »).
+/// ❌ Étoiles, sous toutes leurs formes : mordant le bord (W/X), autour du cœur, découpées
+/// dedans (2 ou 3), dans les coins du cadre ; ❌ ondes `(( ))` comme la cloche (« horrible »).
+private struct LovedHearts: View {
 
-    let heartHeight: CGFloat
+    /// Cadre de chaque élément, en part du cadre de l'icône (x, y, largeur, hauteur). Tout tient
+    /// **dans** le cadre, qui est donc la boîte de l'ensemble : l'icône est centrée comme les
+    /// autres. ❌ Étoiles centrées sur le bord : à moitié dehors, ensemble décalé (vécu).
+    /// Disposition validée (❌ petit cœur écarté : « trop sorti »).
+    private static let big = CGRect(x: 0, y: 0.14, width: 0.74, height: 0.74)
+    private static let small = CGRect(x: 0.54, y: 0.54, width: 0.46, height: 0.46)
 
-    /// `true` : les étoiles grossies de l'espace qui les détoure, opaques, pour évider le cœur.
-    let isCutout: Bool
+    /// L'ensemble agrandi pour que le grand cœur paraisse de la taille du cœur « J'aime » :
+    /// à 0,74 du cadre, il semblait plus petit. Le cadre reste celui des autres
+    /// cœurs pour la mise en page, le dessin déborde un peu (centré).
+    static let scale: CGFloat = 1.18
 
-    /// Position du centre (part de la largeur / hauteur du cœur, origine en haut à gauche) et
-    /// taille d'origine (part de la hauteur du cœur), avant `sparkleScale`.
-    private static let sparkles: [(x: CGFloat, y: CGFloat, size: CGFloat)] = [
-        (0.10, 0.10, 0.30), (0.90, 0.12, 0.26), (0.97, 0.66, 0.22),
-    ]
+    /// Espace qui détoure le petit cœur, en part de la hauteur de l'icône.
+    private static let gap: CGFloat = 0.08
 
     var body: some View {
         GeometryReader { proxy in
-            ForEach(Self.sparkles.indices, id: \.self) { index in
-                let sparkle = Self.sparkles[index]
-                let side = heartHeight * sparkle.size * ItemStateSymbols.sparkleScale
+            let size = proxy.size
 
-                Group {
-                    if isCutout {
-                        SparkleShape()
-                            .fill(Color.black)
-                            .overlay {
-                                SparkleShape().stroke(
-                                    Color.black,
-                                    style: StrokeStyle(lineWidth: 2 * heartHeight * ItemStateSymbols.sparkleGap, lineJoin: .round)
-                                )
+            ZStack(alignment: .topLeading) {
+                // Marge **constante** autour du petit cœur : copies décalées tout autour
+                // (dilatation). ❌ Petit cœur agrandi : marge épaisse aux lobes, nulle à la pointe.
+                // ⚠️ Masque posé **avant** le décalage, dans le repère du grand cœur : posé après,
+                // il restait à l'ancienne place et coupait net le bas du cœur (vécu).
+                heartImage(Self.big, size: size)
+                    .mask {
+                        Rectangle()
+                            .overlay(alignment: .topLeading) {
+                                ForEach(0 ..< 16, id: \.self) { step in
+                                    let angle = Double(step) / 16 * 2 * .pi
+                                    heartImage(Self.small, size: size)
+                                        .offset(
+                                            x: (Self.small.minX - Self.big.minX) * size.width + cos(angle) * Self.gap * size.height,
+                                            y: (Self.small.minY - Self.big.minY) * size.height + sin(angle) * Self.gap * size.height
+                                        )
+                                }
+                                .blendMode(.destinationOut)
                             }
-                    } else {
-                        SparkleShape()
+                            .compositingGroup()
                     }
-                }
-                .frame(width: side, height: side)
-                .position(x: proxy.size.width * sparkle.x, y: proxy.size.height * sparkle.y)
+                    .offset(x: Self.big.minX * size.width, y: Self.big.minY * size.height)
+
+                heart(in: Self.small, size: size)
+
             }
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
+        .scaleEffect(Self.scale)
         .accessibilityHidden(true)
     }
-}
 
-/// Étoile à quatre branches aux flancs incurvés (maquette X), dessinée pour pouvoir la
-/// détourer d'un espace régulier. ❌ Symbole `sparkle` agrandi : espace inégal.
-private struct SparkleShape: Shape {
+    private func heartImage(_ frame: CGRect, size: CGSize) -> some View {
+        Image(systemName: "heart.fill")
+            .resizable()
+            .frame(width: frame.width * size.width, height: frame.height * size.height)
+    }
 
-    func path(in rect: CGRect) -> Path {
-        let (cx, cy) = (rect.midX, rect.midY)
-        let r = min(rect.width, rect.height) / 2
-        let k = r * 0.14
-
-        var path = Path()
-        path.move(to: CGPoint(x: cx, y: cy - r))
-        path.addCurve(to: CGPoint(x: cx + r, y: cy), control1: CGPoint(x: cx + k, y: cy - k), control2: CGPoint(x: cx + k, y: cy - k))
-        path.addCurve(to: CGPoint(x: cx, y: cy + r), control1: CGPoint(x: cx + k, y: cy + k), control2: CGPoint(x: cx + k, y: cy + k))
-        path.addCurve(to: CGPoint(x: cx - r, y: cy), control1: CGPoint(x: cx - k, y: cy + k), control2: CGPoint(x: cx - k, y: cy + k))
-        path.addCurve(to: CGPoint(x: cx, y: cy - r), control1: CGPoint(x: cx - k, y: cy - k), control2: CGPoint(x: cx - k, y: cy - k))
-        path.closeSubpath()
-        return path
+    private func heart(in frame: CGRect, size: CGSize) -> some View {
+        heartImage(frame, size: size)
+            .offset(x: frame.minX * size.width, y: frame.minY * size.height)
     }
 }
 
@@ -207,7 +209,7 @@ struct WatchlistSymbol: View {
                     .transition(.opacity)
                 }
             }
-            .frame(width: height * BookmarkShape.aspect, height: height)
+            .frame(width: height * BookmarkShape.aspect, height: height * ItemStateSymbols.verticalStretch)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -275,12 +277,13 @@ struct FollowSymbol: View {
 
     let isOn: Bool
 
+    /// Compteur d'activations par tap, tenu par le bouton : la cloche tremble à chaque hausse.
+    /// ⚠️ Pas `onChange(of: isOn)` : l'état arrive après l'affichage, la cloche tremblait à la
+    /// 1ʳᵉ ouverture de chaque fiche suivie (vécu).
+    var wiggle = 0
+
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
-
-    /// Change seulement à l'activation : la désactivation ne fait pas trembler.
-    @State
-    private var wiggle = 0
 
     var body: some View {
         GeometryReader { proxy in
@@ -289,11 +292,8 @@ struct FollowSymbol: View {
             Image(systemName: name)
                 .resizable()
                 .stateSymbolFrame(name, height: proxy.size.height * ItemStateSymbols.bodyRatio * ItemStateSymbols.bellOpticalScale)
-                .symbolEffect(.wiggle, options: .nonRepeating, value: wiggle)
+                .symbolEffect(.wiggle, options: .nonRepeating, value: reduceMotion ? 0 : wiggle)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .onChange(of: isOn) { _, isOn in
-            if isOn, !reduceMotion { wiggle += 1 }
         }
     }
 }

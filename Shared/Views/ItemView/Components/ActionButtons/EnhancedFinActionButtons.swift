@@ -58,6 +58,10 @@ extension ItemActionButtons {
         @ObservedObject
         var state: EnhancedFinItemState
 
+        /// Taps sur « J'adore ! » : fait rebondir le cœur (`RatingSymbol.bounce`).
+        @State
+        private var bounce = 0
+
         var body: some View {
             Menu {
                 // Pas d'entrée « retirer » : reposer la note déjà en place la retire,
@@ -68,10 +72,11 @@ extension ItemActionButtons {
                         // les deux autres : c'est le geste qu'on pose rarement.
                         if score == .loved, score != state.rating {
                             UIDevice.impact(.heavy)
+                            bounce += 1
                         }
                         Task { await state.setRating(score == state.rating ? nil : score) }
                     } label: {
-                        // Le même cœur que le bouton (étoiles de « J'adore » comprises).
+                        // Le même cœur que le bouton (deux cœurs pour « J'adore »).
                         Label {
                             Text(score.displayTitle)
                         } icon: {
@@ -83,11 +88,14 @@ extension ItemActionButtons {
             } label: {
                 // SweetFin : le niveau se lit à la forme (`RatingSymbol`), sans couleur.
                 Label {
-                    Text(state.rating?.displayTitle ?? ExplorerStrings.rate)
+                    Text(ExplorerStrings.rate)
                 } icon: {
-                    RatingSymbol(score: state.rating)
+                    RatingSymbol(score: state.rating, bounce: bounce)
                 }
             }
+            // VoiceOver : « Noter, J'adore ! » (libellé fixe, note en valeur). ❌ La note en
+            // libellé : rien ne disait que le bouton sert à noter.
+            .accessibilityValue(state.rating?.displayTitle ?? "")
             .isSelected(state.rating != nil)
             .task { await state.load() }
         }
@@ -99,6 +107,9 @@ extension ItemActionButtons {
         @ObservedObject
         var state: EnhancedFinItemState
 
+        @Environment(\.accessibilityReduceMotion)
+        private var reduceMotion
+
         var body: some View {
             Button {
                 Task { await state.toggleWatchlist() }
@@ -107,7 +118,7 @@ extension ItemActionButtons {
                     Text(state.isInWatchlist ? ExplorerStrings.removeFromWatchlist : ExplorerStrings.addToWatchlist)
                 } icon: {
                     WatchlistSymbol(isOn: state.isInWatchlist)
-                        .animation(Design.Motion.quick, value: state.isInWatchlist)
+                        .animation(Design.Motion.adaptive(Design.Motion.quick, reduceMotion: reduceMotion), value: state.isInWatchlist)
                 }
             }
             .isSelected(state.isInWatchlist)
@@ -121,14 +132,19 @@ extension ItemActionButtons {
         @ObservedObject
         var state: EnhancedFinItemState
 
+        /// Activations par tap : fait trembler la cloche (`FollowSymbol.wiggle`).
+        @State
+        private var wiggle = 0
+
         var body: some View {
             Button {
+                if !state.isFollowing { wiggle += 1 }
                 Task { await state.toggleFollow() }
             } label: {
                 Label {
                     Text(state.isFollowing ? ExplorerStrings.unfollow : ExplorerStrings.follow)
                 } icon: {
-                    FollowSymbol(isOn: state.isFollowing)
+                    FollowSymbol(isOn: state.isFollowing, wiggle: wiggle)
                 }
             }
             .isSelected(state.isFollowing)

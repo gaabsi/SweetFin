@@ -32,8 +32,13 @@ struct SeasonRow: Identifiable, Hashable {
     var id: Int { number }
 
     /// Avancement sur les épisodes sortis, entre 0 et 1 ; `nil` sans épisode sorti.
+    /// Épisodes sortis : le compte de diffusion, à défaut le total de la saison.
+    var releasedCount: Int? {
+        airedCount ?? episodeCount
+    }
+
     var progress: Double? {
-        guard let aired = airedCount ?? episodeCount, aired > 0 else { return nil }
+        guard let aired = releasedCount, aired > 0 else { return nil }
         return min(1, Double(watchedCount) / Double(aired))
     }
 }
@@ -228,8 +233,8 @@ final class SeasonEpisodesViewModel: ViewModel, WithRefresh {
         episode.jellyfinID ?? episode.number.flatMap { playableEpisodes?[$0]?.itemId }
     }
 
-    /// SweetFin : pour télécharger un épisode lisible **hors médiathèque**, l'item à demander
-    /// au serveur au moment du tap (la feuille ne le connaît souvent pas encore : il est
+    /// SweetFin : pour télécharger un épisode connu par le plugin, l'item que le serveur désigne
+    /// (`playable`) au moment du tap (la feuille ne le connaît souvent pas encore : il est
     /// désigné au tap, comme pour la lecture). `nil` pour un épisode du serveur ou pas lisible.
     ///
     /// Parametres :
