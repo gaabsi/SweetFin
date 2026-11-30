@@ -31,8 +31,9 @@ struct SyncPlayBarButton: View {
             // L'icône `Groups` de jellyfin-web : les silhouettes de derrière plus sombres.
             Image(systemName: "person.3.fill")
                 .symbolRenderingMode(.hierarchical)
-                // Taille de la barre (❌ 10 pt : perdu dans la bulle de 44 pt).
-                .font(.body.weight(.semibold))
+                // 10 pt : la barre agrandit le glyphe, la bulle reste ronde comme l'avatar.
+                // ❌ `.body` (relecture du 2026-11-30) : bulle étirée en pilule.
+                .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(manager.group == nil ? Color.primary : Color.accentColor)
         }
         .buttonStyle(.plain)
