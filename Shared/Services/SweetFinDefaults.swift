@@ -126,9 +126,10 @@ extension Defaults.Keys {
             }
 
             /// Interrupteurs de la 1.1, lus seulement pour reprendre le choix d'un compte
-            /// (`HomeSection.isEnabledByDefault`).
+            /// (`HomeSection.isEnabledByDefault`). Mes médias : désactivé par défaut depuis
+            /// la 1.2.1 (choix de design), sauf si le compte l'avait activé lui-même.
             static var legacyShowLibraries: Key<Bool> {
-                UserKey("homeShowLibraries", default: true)
+                UserKey("homeShowLibraries", default: false)
             }
 
             /// Désactivé par défaut depuis la 1.2 (choix de design) ; lu seulement pour reprendre
