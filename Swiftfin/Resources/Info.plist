@@ -38,8 +38,12 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_companion-link._tcp</string>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>SweetFin uses the local network to connect to your Jellyfin server.</string>
+	<string>SweetFin uses the local network to connect to your Jellyfin server and to wake your Apple TV.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>NotoSansCJK-Regular.ttc</string>

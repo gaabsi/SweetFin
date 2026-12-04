@@ -1031,6 +1031,156 @@
         }
       }
     },
+    "Apple TV": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV"
+          }
+        }
+      }
+    },
+    "Pair an Apple TV to turn it on and play on it from SweetFin. Your iPhone and Apple TV must be on the same network.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appaire une Apple TV pour l'allumer et y lancer la lecture depuis SweetFin. L'iPhone et l'Apple TV doivent être sur le même réseau."
+          }
+        }
+      }
+    },
+    "Searching for Apple TVs…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche des Apple TV…"
+          }
+        }
+      }
+    },
+    "Pair": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appairer"
+          }
+        }
+      }
+    },
+    "Paired": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appairée"
+          }
+        }
+      }
+    },
+    "Forget": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oublier"
+          }
+        }
+      }
+    },
+    "Enter the Code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisis le code"
+          }
+        }
+      }
+    },
+    "Enter the 4-digit code shown on your TV.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisis le code à 4 chiffres affiché sur ta télé."
+          }
+        }
+      }
+    },
+    "Starting playback…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancement de la lecture…"
+          }
+        }
+      }
+    },
+    "Play on Apple TV": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire sur l'Apple TV"
+          }
+        }
+      }
+    },
+    "Play on %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire sur %@"
+          }
+        }
+      }
+    },
+    "Turning on %@…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allumage de %@…"
+          }
+        }
+      }
+    },
+    "Playing on %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture sur %@"
+          }
+        }
+      }
+    },
+    "%1$@ is signed in to %2$@'s account. Switch accounts on the TV.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est connectée au compte de %2$@. Change de compte sur la télé."
+          }
+        }
+      }
+    },
+    "%@ didn't respond. Make sure SweetFin is signed in to your account on it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n'a pas répondu. Vérifie que SweetFin y est connecté à ton compte."
+          }
+        }
+      }
+    },
     "Privacy Policy": {
       "localizations": {
         "fr": {

@@ -140,6 +140,12 @@ struct SettingsView: View {
             ChevronButton(L10n.videoPlayer) {
                 router.route(to: .playerSettings)
             }
+
+            #if os(iOS)
+            ChevronButton(SettingsStrings.appleTV) {
+                router.route(to: .appleTVSettings)
+            }
+            #endif
         } header: {
             Text(L10n.customize)
         }

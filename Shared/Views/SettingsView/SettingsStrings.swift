@@ -12,4 +12,30 @@ import Foundation
 enum SettingsStrings {
 
     static let privacyPolicy = String(localized: "Privacy Policy", table: "SweetFin")
+
+    // Apple TV (« Lire sur… »)
+    static let appleTV = String(localized: "Apple TV", table: "SweetFin")
+    static let appleTVFooter = String(
+        localized: "Pair an Apple TV to turn it on and play on it from SweetFin. Your iPhone and Apple TV must be on the same network.",
+        table: "SweetFin"
+    )
+    static let searchingAppleTVs = String(localized: "Searching for Apple TVs…", table: "SweetFin")
+    static let pair = String(localized: "Pair", table: "SweetFin")
+    static let paired = String(localized: "Paired", table: "SweetFin")
+    static let forget = String(localized: "Forget", table: "SweetFin")
+    static let pairingCodeTitle = String(localized: "Enter the Code", table: "SweetFin")
+    static let pairingCodeMessage = String(localized: "Enter the 4-digit code shown on your TV.", table: "SweetFin")
+    static let playOnAppleTV = String(localized: "Play on Apple TV", table: "SweetFin")
+    static let playOnDevice = String(localized: "Play on %@", table: "SweetFin")
+    static let wakingAppleTV = String(localized: "Turning on %@…", table: "SweetFin")
+    static let playingOn = String(localized: "Playing on %@", table: "SweetFin")
+    static let appleTVNoSession = String(
+        localized: "%@ didn't respond. Make sure SweetFin is signed in to your account on it.",
+        table: "SweetFin"
+    )
+    static let appleTVOtherAccount = String(
+        localized: "%1$@ is signed in to %2$@'s account. Switch accounts on the TV.",
+        table: "SweetFin"
+    )
+    static let startingPlayback = String(localized: "Starting playback…", table: "SweetFin")
 }

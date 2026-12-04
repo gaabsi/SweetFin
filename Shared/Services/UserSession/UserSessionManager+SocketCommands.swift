@@ -156,9 +156,11 @@ extension UserSessionManager {
             routePublisher.send(.item(id: itemID))
         case .playMediaSource:
             guard let itemID = generalCommand.arguments?["ItemId"] else { return }
+            // SweetFin : position de reprise en argument, envoyée par « Lire sur… » (iPhone).
             playItem(
                 id: itemID,
                 mediaSourceID: generalCommand.arguments?["MediaSourceId"],
+                startPositionTicks: generalCommand.arguments?["StartPositionTicks"].flatMap(Int.init),
                 userSession: currentSession
             )
         case .displayMessage:

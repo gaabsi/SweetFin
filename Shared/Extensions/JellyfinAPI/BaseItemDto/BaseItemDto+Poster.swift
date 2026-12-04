@@ -390,6 +390,14 @@ private struct BaseItemDtoPosterContextMenu: View {
         }
         #endif
 
+        // SweetFin : lancer la reprise sur une Apple TV appairée, avec ce que lancerait le
+        // tap sur la tuile (`Router.play`).
+        #if os(iOS)
+        if isInContinueWatching {
+            PlayOnAppleTVMenu { [item] in await ItemContentGroupProvider(item: item).resolvePlayback() }
+        }
+        #endif
+
         if isInContinueWatching, hasPluginActions {
             Button(HomeStrings.hide, systemImage: "eye.slash") {
                 Task {

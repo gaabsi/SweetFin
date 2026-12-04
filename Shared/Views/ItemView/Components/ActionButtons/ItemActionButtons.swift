@@ -222,6 +222,12 @@ extension ItemActionButtons {
                 )
 
                 #if os(iOS)
+                // SweetFin : lire sur une Apple TV appairée (réveil, ouverture de SweetFin,
+                // lecture), le même item que le bouton Lire. Rien sans Apple TV appairée.
+                if let playable = provider.mediaPlayerItemProvider {
+                    PlayOnAppleTVMenu { playable }
+                }
+
                 // SweetFin : la suite de la série (fin de saison, saisons suivantes),
                 // téléchargée d'un coup. La feuille fait choisir les épisodes.
                 if provider.canDownloadSeason {
