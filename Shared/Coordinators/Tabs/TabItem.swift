@@ -120,11 +120,16 @@ extension TabItem {
         }
     }
 
+    // SweetFin : identifiants des deux onglets qui portent la recherche (un seul
+    // visible à la fois, selon le plugin). Lus aussi par la recherche Siri (tvOS).
+    static let mediaID = "media"
+    static let searchID = "search"
+
     /// Remplace l'ancien onglet « Médias » (liste des bibliothèques) par l'Explorer
     /// alimenté par le plugin EnhancedFin.
     static var media: TabItem {
         TabItem(
-            id: "media",
+            id: mediaID,
             title: ExplorerStrings.explore,
             // SweetFin : la loupe. L'Explorer *est* la recherche de ce fork —
             // référentiel, TMDB et bibliothèque —, d'où le retrait de l'onglet
@@ -143,7 +148,7 @@ extension TabItem {
     /// porte la recherche quand il est là.
     static var search: TabItem {
         TabItem(
-            id: "search",
+            id: searchID,
             title: L10n.search,
             systemImage: "magnifyingglass",
             availability: .withoutPlugin

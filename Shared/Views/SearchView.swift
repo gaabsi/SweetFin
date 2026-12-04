@@ -95,6 +95,7 @@ struct SearchView: View {
         // SweetFin : pas de tiroir de filtres (retiré avec les réglages de recherche).
         #if os(tvOS)
         .edgePadding(.top)
+        .onSiriSearch { searchQuery = $0 }
         #endif
     }
 }

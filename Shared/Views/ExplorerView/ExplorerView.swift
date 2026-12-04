@@ -57,6 +57,7 @@ struct ExplorerView: View {
         // Retour : vide la recherche. Champ vide, rien n'est capté (`nil`) : le bouton
         // garde son rôle habituel.
         .onExitCommand(perform: searchText.isEmpty ? nil : { searchText = "" })
+        .onSiriSearch { searchText = $0 }
         #endif
         .onChange(of: searchText) { _, newValue in
             viewModel.search(newValue)

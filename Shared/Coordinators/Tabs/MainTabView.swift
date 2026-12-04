@@ -17,6 +17,9 @@ struct MainTabView: View {
     #if os(tvOS)
     @Default(.Customization.tabBarPlacement)
     private var tabBarPlacement
+
+    @ObservedObject
+    private var siriSearch = SiriSearch.shared
     #endif
 
     @InjectedObject(\.userSessionManager)
@@ -82,6 +85,30 @@ struct MainTabView: View {
             await tabCoordinator.route(to: route)
         }
     }
+
+    #if os(tvOS)
+    /// SweetFin : un terme dicté à Siri ouvre l'onglet qui porte la recherche (Explorer
+    /// avec le plugin, Recherche native sinon), revenu à sa racine pour que le champ soit
+    /// à l'écran. Un film en cours est arrêté (choix de design) : tvOS affiche « Rechercher
+    /// dans SweetFin » même pendant la lecture, l'app tient cette promesse ; la reprise est
+    /// gardée. Le terme reste dans la boîte : c'est l'onglet qui le retire en l'appliquant.
+    ///
+    /// Paramètres :
+    /// - query (String?) : terme en attente, nil si la boîte est vide
+    private func openSearchTab(for query: String?) {
+        guard query != nil,
+              let tab = visibleTabs.first(where: { [TabItem.mediaID, TabItem.searchID].contains($0.item.id) })
+        else { return }
+
+        Task { @MainActor in
+            if userSessionManager.hasActivePlayback {
+                await userSessionManager.stopActivePlayback()
+            }
+            tab.coordinator.path = []
+            tabCoordinator.selectedTabID = tab.item.id
+        }
+    }
+    #endif
 
     @ViewBuilder
     private func tabView() -> some View {
@@ -161,6 +188,9 @@ struct MainTabView: View {
             .background(alignment: .top) {
                 FocusedPosterCinematicBackgroundView()
             }
+            // `onReceive` reçoit aussi la valeur déjà là à l'abonnement : couvre le
+            // lancement à froid (terme déposé avant que les onglets n'existent).
+            .onReceive(siriSearch.$query, perform: openSearchTab)
             #else
             // SweetFin : invitation SyncPlay reçue, quel que soit l'onglet.
             .ifLet(userSessionManager.currentSession?.syncPlayManager) { view, manager in

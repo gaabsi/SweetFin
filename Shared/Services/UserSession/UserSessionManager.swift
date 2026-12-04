@@ -127,7 +127,7 @@ final class UserSessionManager: ObservableObject {
     }
 
     @MainActor
-    private func stopActivePlayback() async {
+    func stopActivePlayback() async {
         await mediaPlayerManager?.stop()
         self.mediaPlayerManager = nil
     }
