@@ -13,6 +13,12 @@ enum SettingsStrings {
 
     static let privacyPolicy = String(localized: "Privacy Policy", table: "SweetFin")
 
+    // Mise à jour conseillée (iOS)
+    static let updateAvailable = String(localized: "Update Available", table: "SweetFin")
+    static let updateMessage = String(localized: "SweetFin %@ is available.", table: "SweetFin")
+    static let update = String(localized: "Update", table: "SweetFin")
+    static let later = String(localized: "Later", table: "SweetFin")
+
     // Apple TV (« Lire sur… »)
     static let appleTV = String(localized: "Apple TV", table: "SweetFin")
     static let appleTVFooter = String(

@@ -82,6 +82,9 @@ extension Defaults.Keys {
     static let lastServerInformationRefreshDate: Key<Date> = AppKey("lastServerInformationRefreshDate", default: .distantPast)
 
     static let selectUserServerSelection: Key<SelectUserServerSelection> = AppKey("selectUserServerSelection", default: .all)
+
+    /// SweetFin : moment du dernier « Plus tard » sur la proposition de mise à jour (`AppUpdateCheck`).
+    static let updatePostponedAt: Key<Date> = AppKey("updatePostponedAt", default: .distantPast)
 }
 
 // MARK: User

@@ -47,6 +47,8 @@ struct RootView: View {
         .onChange(of: rootCoordinator.state) {
             if rootCoordinator.state == .error { LaunchSplash.shared.skip() }
         }
+        // SweetFin : mise à jour conseillée quand l'App Store a plus récent.
+        .appUpdateAlert()
         #endif
         .task {
             rootCoordinator.start()
