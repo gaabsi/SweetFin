@@ -1,1 +1,1 @@
-jellyfin,media,server,movies,tv,shows,player,video,offline,syncplay,calendar,watchlist,ratings
+media,server,movies,tv,shows,player,video,offline,syncplay,calendar,watchlist,ratings,library

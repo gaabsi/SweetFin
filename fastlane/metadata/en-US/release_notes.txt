@@ -1,1 +1,17 @@
+A fresher home screen, made your way.
 
+HOME
+• Choose and reorder your home sections in Settings → Home
+• My Watchlist right on the home screen, with a full grid you can filter
+• Continue Watching shows each title's logo and the season and episode
+• Cleaner posters, without titles underneath
+
+SHOWS & MOVIES
+• Season year and "Airing" badges on season posters
+• A new icon for "Loved It!", your favorite titles
+
+CALENDAR
+• A clearer, planner-style calendar
+• Your followed shows in a list you can expand
+
+Plus better VoiceOver support, Reduce Motion respected everywhere, simpler settings, and many fixes.
