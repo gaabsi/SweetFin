@@ -186,6 +186,10 @@ final class UserSessionManager: ObservableObject {
             await currentSession?.refreshEnhancedFinAvailability()
         }
 
+        // SweetFin : jamais de déconnexion sur Apple TV. Une télé de salon n'a pas l'usage
+        // d'un téléphone qui traîne, et « Lire sur… » (iPhone) ouvre l'app à distance : elle
+        // doit retrouver sa session pour recevoir la lecture.
+        #if os(iOS)
         guard currentSession != nil else { return }
         guard !hasActivePlayback else { return }
 
@@ -194,6 +198,7 @@ final class UserSessionManager: ObservableObject {
         if backgroundedInterval > 3600 {
             await signOut(reason: .backgroundTimeout)
         }
+        #endif
     }
 
     private enum ServerInformationRefreshReason {
