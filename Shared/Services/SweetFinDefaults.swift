@@ -105,6 +105,12 @@ extension Defaults.Keys {
         UserKey("enhancedFinAvailable", default: nil)
     }
 
+    /// SweetFin : le serveur de cet utilisateur sait-il envoyer les invitations SyncPlay en
+    /// notification push ? Écrit avec `enhancedFinAvailable`.
+    static var enhancedFinPushAvailable: Key<Bool> {
+        UserKey("enhancedFinPushAvailable", default: false)
+    }
+
     enum Customization {
 
         static var tabBarPlacement: Key<TabBarPlacement> {

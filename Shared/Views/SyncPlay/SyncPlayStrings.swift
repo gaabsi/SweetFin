@@ -23,8 +23,15 @@ enum SyncPlayStrings {
     static let offline = String(localized: "Offline", table: "SweetFin")
     static let noUsers = String(localized: "No One Else to Invite", table: "SweetFin")
 
+    /// Sous le nom de qui invite, dans le bandeau.
+    static let inviteDetail = String(localized: "invites you to a WatchParty", table: "SweetFin")
+
     static func invited(by name: String) -> String {
-        String(localized: "\(name) invites you to watch together", table: "SweetFin")
+        String(localized: "\(name) invites you to a WatchParty!", table: "SweetFin")
+    }
+
+    static func partyEnded(from name: String) -> String {
+        String(localized: "\(name)'s WatchParty has ended", table: "SweetFin")
     }
 
     static func groupName(of user: String) -> String {

@@ -26,14 +26,15 @@ struct OverlayToastView<Content: View>: View {
 
     private let content: Content
 
-    @Environment(\.safeAreaInsets)
-    private var safeAreaInsets
-
+    /// SweetFin : marge lue sur la fenêtre, pas dans l'environnement. Sans valeur posée par
+    /// un parent, `\.safeAreaInsets` se recalcule depuis la fenêtre à chaque lecture, et la
+    /// lire ici figeait cette vue et tout son contenu : plus aucun toast ne s'affichait
+    /// (vu au simulateur, 2026-12-05).
     private var topPadding: CGFloat {
         #if os(tvOS)
         60
         #else
-        safeAreaInsets.top + 10
+        (UIApplication.shared.keyWindow?.safeAreaInsets.top ?? 0) + 10
         #endif
     }
 

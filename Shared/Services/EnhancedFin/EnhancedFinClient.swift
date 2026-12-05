@@ -214,21 +214,59 @@ final class EnhancedFinClient {
 
     // MARK: - Présence
 
-    /// Le plugin est-il installé sur ce serveur ? Appelle `GET me`, sa route la plus
-    /// légère : Jellyfin répond `404` à une route inconnue.
+    /// Le plugin est-il installé sur ce serveur, et sait-il envoyer les invitations
+    /// SyncPlay en notification push ? Appelle `GET me`, sa route la plus légère :
+    /// Jellyfin répond `404` à une route inconnue.
     ///
     /// Output :
-    /// - available (Bool?) : `true` s'il répond, `false` s'il est absent, `nil` si on
-    ///   ne peut pas savoir (pas de réseau, serveur en erreur)
-    func checkAvailability() async -> Bool? {
+    /// - status (Presence?) : `nil` si on ne peut pas savoir (pas de réseau, serveur en
+    ///   erreur)
+    func checkAvailability() async -> Presence? {
         do {
-            try await send(Request<Void>(path: "me"))
-            return true
+            let me: MeFlags = try await send(Request(path: "me"))
+            return Presence(isAvailable: true, isPushAvailable: me.pushAvailable ?? false)
         } catch let problem as EnhancedFinProblem where problem.status == 404 {
-            return false
+            return Presence(isAvailable: false, isPushAvailable: false)
         } catch {
             return nil
         }
+    }
+
+    /// Présence du plugin et de l'envoi de notifications push.
+    struct Presence {
+        let isAvailable: Bool
+        let isPushAvailable: Bool
+    }
+
+    /// Ce qu'on lit de `GET me` ici. `pushAvailable` est absent d'un serveur qui ne sait
+    /// pas envoyer de push : absent = non.
+    private struct MeFlags: Decodable {
+        let pushAvailable: Bool?
+    }
+
+    // MARK: - Notifications push
+
+    /// Enregistre cet appareil pour recevoir les invitations SyncPlay en notification push.
+    /// Le jeton passe au compte connecté s'il appartenait à un autre.
+    ///
+    /// Paramètres :
+    /// - token (String) : jeton d'appareil APNs, en hexadécimal
+    /// - sandbox (Bool) : vrai pour un build de développement
+    /// - language (String) : langue des textes (« fr », « en »)
+    func registerPushToken(_ token: String, sandbox: Bool, language: String) async throws {
+        try await send(Request<Void>(
+            path: "me/push-token",
+            method: .put,
+            body: PushTokenBody(token: token, sandbox: sandbox, language: language)
+        ))
+    }
+
+    /// Retire cet appareil (déconnexion) : plus d'invitations pour ce compte ici.
+    ///
+    /// Paramètres :
+    /// - token (String) : jeton d'appareil APNs
+    func unregisterPushToken(_ token: String) async throws {
+        try await send(Request<Void>(path: "me/push-token", method: .delete, body: PushTokenRemovalBody(token: token)))
     }
 
     // MARK: - Reprise
@@ -482,6 +520,18 @@ final class EnhancedFinClient {
 
     private struct SyncPlayInviteResponse: Decodable {
         let delivered: Bool
+    }
+
+    /// Corps de `PUT /me/push-token`.
+    private struct PushTokenBody: Encodable {
+        let token: String
+        let sandbox: Bool
+        let language: String
+    }
+
+    /// Corps de `DELETE /me/push-token`.
+    private struct PushTokenRemovalBody: Encodable {
+        let token: String
     }
 
     /// Échappe une clé média avant de l'interpoler dans un chemin d'URL.

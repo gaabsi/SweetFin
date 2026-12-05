@@ -21,6 +21,13 @@ struct SyncPlayInvite: Identifiable {
     let from: String
 }
 
+/// Message sans action affiché dans le bandeau SyncPlay (WatchParty terminée).
+struct SyncPlayNotice: Identifiable {
+    /// Propre à chaque message : le même texte affiché deux fois relance le bandeau.
+    let id = UUID()
+    let text: String
+}
+
 /// SweetFin : SyncPlay, côté SweetFin.
 ///
 /// Retient l'état du groupe (lu dans les `GroupUpdate`), exécute les commandes du groupe à
@@ -78,6 +85,9 @@ final class SyncPlayManager: ObservableObject {
     private(set) var group: GroupInfoDto?
     @Published
     private(set) var pendingInvite: SyncPlayInvite?
+    /// Message du bandeau quand il n'y a pas d'invitation à afficher.
+    @Published
+    private(set) var notice: SyncPlayNotice?
 
     /// Média du groupe : SyncPlay ne s'occupe que de lui.
     private var itemID: String?
@@ -125,6 +135,29 @@ final class SyncPlayManager: ObservableObject {
 
     func declineInvite() {
         pendingInvite = nil
+    }
+
+    /// Affiche le bandeau d'une invitation, reçue par le socket ou par une notification
+    /// push. La même invitation arrivée par les deux ne relance pas le bandeau.
+    ///
+    /// Paramètres :
+    /// - invite (SyncPlayInvite) : le groupe et qui invite
+    func show(_ invite: SyncPlayInvite) {
+        guard pendingInvite?.groupID != invite.groupID else { return }
+        notice = nil
+        pendingInvite = invite
+    }
+
+    /// Affiche un message dans le bandeau, sans bouton ; il s'efface seul.
+    ///
+    /// Paramètres :
+    /// - text (String) : le message
+    func show(notice text: String) {
+        notice = SyncPlayNotice(text: text)
+    }
+
+    func dismissNotice() {
+        notice = nil
     }
 
     func leave() {
@@ -201,7 +234,7 @@ final class SyncPlayManager: ObservableObject {
                 return SyncPlayInvite(groupID: groupID, from: from)
             }
             .sink { [weak self] invite in
-                MainActor.assumeIsolated { self?.pendingInvite = invite }
+                MainActor.assumeIsolated { self?.show(invite) }
             }
             .store(in: &cancellables)
 

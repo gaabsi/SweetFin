@@ -96,9 +96,10 @@ final class UserSession {
     /// le Wi-Fi ne doit pas faire disparaître l'Explorer.
     @MainActor
     func refreshEnhancedFinAvailability() async {
-        guard let available = await pluginClient.checkAvailability() else { return }
+        guard let presence = await pluginClient.checkAvailability() else { return }
 
-        Defaults[.enhancedFinAvailable] = available
+        Defaults[.enhancedFinAvailable] = presence.isAvailable
+        Defaults[.enhancedFinPushAvailable] = presence.isPushAvailable
     }
 
     @MainActor

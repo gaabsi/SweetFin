@@ -117,6 +117,11 @@ final class UserSessionManager: ObservableObject {
     func signOut(reason: SignOutReason) async {
         guard currentSession != nil else { return }
 
+        #if os(iOS)
+        // Plus d'invitations en notification push pour ce compte sur cet appareil.
+        await SyncPlayPush.shared.unregister()
+        #endif
+
         Defaults[.lastSignedInUserID] = .signedOut
         await refreshCurrentSession()
 

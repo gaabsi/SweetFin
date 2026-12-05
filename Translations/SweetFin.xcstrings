@@ -21,12 +21,12 @@
         }
       }
     },
-    "%@ invites you to watch together": {
+    "%@ invites you to a WatchParty!": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ t'invite à regarder ensemble"
+            "value": "%@ t'invite pour une WatchParty\u00a0!"
           }
         }
       }
@@ -1217,6 +1217,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plus tard"
+          }
+        }
+      }
+    },
+    "%@'s WatchParty has ended": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La WatchParty de %@ est terminée"
+          }
+        }
+      }
+    },
+    "invites you to a WatchParty": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "t'invite pour une WatchParty"
           }
         }
       }

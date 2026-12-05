@@ -6,6 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import Defaults
 import FactoryKit
 import JellyfinAPI
 import SwiftUI
@@ -261,7 +262,7 @@ struct SyncPlayInviteBanner: ViewModifier {
             // Visible seulement pendant une invitation : visible en permanence, la fenêtre
             // pilotait l'orientation de la scène (iOS 26) et le lecteur restait dessiné en
             // portrait dans une scène en paysage.
-            .onChange(of: manager.pendingInvite?.id) { _, id in
+            .onChange(of: bannerID) { _, id in
                 window?.isHidden = id == nil
             }
     }
@@ -286,8 +287,13 @@ struct SyncPlayInviteBanner: ViewModifier {
         window.windowLevel = appWindow.windowLevel + 1
         window.overrideUserInterfaceStyle = appWindow.overrideUserInterfaceStyle
         window.tintColor = appWindow.tintColor
-        window.isHidden = manager.pendingInvite == nil
+        window.isHidden = bannerID == nil
         self.window = window
+    }
+
+    /// Ce qu'affiche le bandeau : une invitation, sinon un message ; `nil` = rien.
+    private var bannerID: UUID? {
+        manager.pendingInvite?.id ?? manager.notice?.id
     }
 }
 
@@ -347,9 +353,14 @@ private struct SyncPlayInviteBannerView: View {
 
     /// Comme le message que le serveur affiche sur les autres clients.
     private static let duration: Duration = .seconds(15)
+    /// Un message sans action se lit en un coup d'œil.
+    private static let noticeDuration: Duration = .seconds(4)
 
     @ObservedObject
     var manager: SyncPlayManager
+
+    @Default(.accentColor)
+    private var accentColor
 
     /// Reçoit le cadre du bandeau (dans la fenêtre), `.zero` quand il disparaît.
     let onFrameChange: (CGRect) -> Void
@@ -368,41 +379,90 @@ private struct SyncPlayInviteBannerView: View {
                         guard !Task.isCancelled else { return }
                         manager.declineInvite()
                     }
+            } else if let notice = manager.notice {
+                card {
+                    Text(notice.text)
+                        .font(.subheadline)
+                        .lineLimit(1)
+                        .foregroundStyle(Design.Palette.secondaryLabel)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: onFrameChange)
+                    .onDisappear { onFrameChange(.zero) }
+                    .onTapGesture { manager.dismissNotice() }
+                    .task(id: notice.id) {
+                        try? await Task.sleep(for: Self.noticeDuration)
+                        guard !Task.isCancelled else { return }
+                        manager.dismissNotice()
+                    }
             }
         }
-        .animation(.spring, value: manager.pendingInvite?.id)
+        .animation(.spring, value: manager.pendingInvite?.id ?? manager.notice?.id)
     }
 
+    /// L'invitation, sur le modèle d'une bannière de notification iOS : une seule ligne
+    /// (le nom tronqué s'il est long), une seule action, la coche à l'accent pour
+    /// rejoindre ; balayer vers le haut refuse, comme on ferme une bannière (VoiceOver :
+    /// action « Refuser »). ❌ Boutons pleine largeur rouge / vert et titre gras : une alerte
+    /// bloquante, hors des règles de l'app. ❌ « Refuser » + « Rejoindre » en texte : phrase
+    /// sur deux ou trois lignes, trop dense.
+    ///
+    /// Paramètres :
+    /// - invite (SyncPlayInvite) : le groupe et qui invite
     private func banner(_ invite: SyncPlayInvite) -> some View {
-        VStack(spacing: 14) {
-            // Le nom vient tel quel du message reçu : borné, pour ne pas couvrir l'écran.
-            Label(SyncPlayStrings.invited(by: invite.from), systemImage: "person.3.fill")
-                .font(.headline)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-
-            HStack(spacing: 12) {
-                Button {
-                    manager.declineInvite()
-                } label: {
-                    Text(SyncPlayStrings.decline)
-                        .frame(maxWidth: .infinity)
-                }
-                .tint(.red)
-
-                Button {
-                    manager.join(groupID: invite.groupID)
-                } label: {
-                    Text(SyncPlayStrings.join)
-                        .frame(maxWidth: .infinity)
-                }
-                .tint(.green)
+        card {
+            HStack(spacing: 4) {
+                Text(invite.from)
+                    .fontWeight(.semibold)
+                    .lineLimit(1)
+                Text(SyncPlayStrings.inviteDetail)
+                    .foregroundStyle(Design.Palette.secondaryLabel)
+                    .lineLimit(1)
+                    .fixedSize()
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .font(.subheadline)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(SyncPlayStrings.invited(by: invite.from))
+            .accessibilityAction(named: SyncPlayStrings.decline) { manager.declineInvite() }
+
+            Button {
+                manager.join(groupID: invite.groupID)
+            } label: {
+                Image(systemName: "checkmark")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(accentColor.overlayColor)
+                    .frame(width: 34, height: 34)
+                    .background(accentColor, in: .circle)
+            }
+            .accessibilityLabel(SyncPlayStrings.join)
         }
-        .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+        .gesture(
+            DragGesture(minimumDistance: 10).onEnded { value in
+                if value.translation.height < -20 { manager.declineInvite() }
+            }
+        )
+    }
+
+    /// La carte du bandeau, commune à l'invitation et aux messages : icône SyncPlay puis le
+    /// contenu, en verre comme les autres éléments flottants (barre d'onglets, toasts).
+    ///
+    /// Paramètres :
+    /// - content (() -> some View) : ce qui suit l'icône
+    private func card(@ViewBuilder _ content: () -> some View) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "person.2.fill")
+                .font(.subheadline)
+                .foregroundStyle(Design.Palette.secondaryLabel)
+                .accessibilityHidden(true)
+
+            content()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .backport
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22))
         .padding(.horizontal)
     }
 }

@@ -37,6 +37,10 @@ struct MainTabView: View {
     @Default(.enhancedFinAvailable)
     private var enhancedFinAvailable
 
+    // Première connexion : la réponse du serveur peut arriver après l'Accueil.
+    @Default(.enhancedFinPushAvailable)
+    private var enhancedFinPushAvailable
+
     /// SweetFin : les onglets à afficher selon le plugin. Tous sont créés une fois,
     /// chacun garde sa navigation pendant qu'il est masqué.
     private var visibleTabs: [TabCoordinator.TabData] {
@@ -209,6 +213,11 @@ struct MainTabView: View {
                         Notifications[.didRequestGlobalRefresh].post()
                     }
                 }
+                // SweetFin : invitations SyncPlay en notification push (permission, jeton).
+                Task { await SyncPlayPush.shared.refresh() }
+            }
+            .onChange(of: enhancedFinPushAvailable) {
+                Task { await SyncPlayPush.shared.refresh() }
             }
             .onChange(of: offlineMonitor.isOffline) { wasOffline, isOffline in
                 guard wasOffline, !isOffline else { return }
