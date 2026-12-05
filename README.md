@@ -62,6 +62,7 @@ All of this works on any Jellyfin server, no plugin needed.
 - **Calendar**: upcoming episodes and releases of the movies and shows you follow.
 - **Ratings, watchlist and follows**, kept on your server.
 - **SyncPlay invitations** sent straight to another user's device.
+- **Seerr support**, for servers that use it.
 
 These features display information about titles from TMDB. Titles that are not on your server can be tracked, never played.
 
