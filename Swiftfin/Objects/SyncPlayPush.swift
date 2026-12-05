@@ -12,7 +12,7 @@ import Logging
 import UIKit
 import UserNotifications
 
-/// SweetFin : invitations SyncPlay en notification push, app fermée comprise.
+/// SweetFin : notifications push (invitations SyncPlay, messages de l'administrateur du serveur), app fermée comprise.
 ///
 /// Seulement si le serveur sait en envoyer (`GET me` → `pushAvailable`, clé APNs du
 /// développeur de l'app configurée sur le serveur) : ailleurs, la permission n'est jamais
@@ -143,16 +143,19 @@ extension DownloadAppDelegate: UNUserNotificationCenterDelegate {
         Task { await SyncPlayPush.shared.didRegister(deviceToken: deviceToken) }
     }
 
-    /// App au premier plan : pas de notification système, le bandeau de l'app suffit
-    /// (posé ici aussi, au cas où le socket ne l'aurait pas reçue).
+    /// App au premier plan : une invitation passe par le bandeau de l'app (posé ici aussi, au
+    /// cas où le socket ne l'aurait pas reçue), sans notification système. Un message de
+    /// l'administrateur du serveur s'affiche comme une notification ordinaire.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        if let invite = SyncPlayPush.invite(in: notification) {
-            Task { @MainActor in Container.shared.currentUserSession()?.syncPlayManager.show(invite) }
+        guard let invite = SyncPlayPush.invite(in: notification) else {
+            completionHandler([.banner, .list, .sound])
+            return
         }
+        Task { @MainActor in Container.shared.currentUserSession()?.syncPlayManager.show(invite) }
         completionHandler([])
     }
 
