@@ -108,6 +108,9 @@ struct ContinueWatchingLibrary: BaseItemKindLibrary {
         var parameters = Paths.GetNextUpParameters()
         parameters.enableRewatching = false
         parameters.enableUserData = true
+        // Date d'arrivée de l'épisode sur le serveur : un épisode qui vient d'arriver
+        // remonte sa série (`activityDate`).
+        parameters.fields = [.dateCreated]
         parameters.limit = Self.itemLimit
 
         parameters.nextUpDateCutoff = Date.now.addingTimeInterval(-SweetFinPlayerPolicy.maxNextUp)
@@ -184,7 +187,9 @@ struct ContinueWatchingLibrary: BaseItemKindLibrary {
                   let hiddenAt = hidden[key]
             else { return true }
 
-            return activityDate(of: item, seriesDates: seriesDates) > hiddenAt
+            // Seule une lecture fait revenir un média masqué : un nouvel épisode arrivé sur le
+            // serveur, non (masquer est un choix, une sortie n'est pas une envie de regarder).
+            return activityDate(of: item, seriesDates: seriesDates, countingArrival: false) > hiddenAt
         }
     }
 
@@ -335,20 +340,28 @@ struct ContinueWatchingLibrary: BaseItemKindLibrary {
     /// celle de sa série si elle est plus récente — c'est ce qui date un épisode
     /// suivant, jamais lu.
     ///
+    /// Un épisode suivant compte aussi son **arrivée sur le serveur** : un nouvel épisode
+    /// d'une série à jour remonte en tête le jour où il arrive, au lieu de rester rangé à
+    /// la date du dernier épisode vu. Seul « À suivre » demande cette date ; un épisode en
+    /// cours ou un film a toujours été lu après son ajout. Le masquage l'ignore
+    /// (`countingArrival: false`).
+    ///
     /// Les trois sources rangent leur date au même endroit : `userData.lastPlayedDate`.
     /// Un item sans aucune date part au fond plutôt que de disparaître.
     ///
     /// Parametres :
     /// - item (BaseItemDto) : un item du rail
     /// - seriesDates ([String: Date]) : série → dernière activité
+    /// - countingArrival (Bool) : compter l'arrivée de l'épisode sur le serveur
     ///
     /// Output :
     /// - date (Date) : `.distantPast` si rien n'est connu
-    private func activityDate(of item: BaseItemDto, seriesDates: [String: Date]) -> Date {
+    private func activityDate(of item: BaseItemDto, seriesDates: [String: Date], countingArrival: Bool = true) -> Date {
         let own = item.userData?.lastPlayedDate ?? .distantPast
         let series = item.seriesID.flatMap { seriesDates[$0] } ?? .distantPast
+        let arrival = countingArrival ? min(item.dateCreated ?? .distantPast, .now) : .distantPast
 
-        return max(own, series)
+        return max(own, series, arrival)
     }
 
     /// Fabrique la tuile d'une entrée du plugin.
