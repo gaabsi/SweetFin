@@ -74,6 +74,18 @@ final class ContentGroupViewModel<Provider: ContentGroupProvider>: ViewModel {
             }
             .store(in: &cancellables)
 
+        // SweetFin : premier titre ajouté à une « Ma liste » vide. La rangée n'existait pas
+        // (Mes médias à sa place) : il faut reconstruire les sections. Les autres cas, la
+        // rangée s'en occupe (`HomeWatchlistViewModel`).
+        Notifications[.didChangeWatchlist].publisher
+            .sink { [weak self] change in
+                guard let self, change.isInWatchlist, provider is HomeContentGroupProvider,
+                      !candidateGroups.contains(where: { $0 is WatchlistContentGroup })
+                else { return }
+                refresh()
+            }
+            .store(in: &cancellables)
+
         // SweetFin : reconstruit les sections quand on change ce qu'elles affichent
         // (interrupteurs de l'Accueil, `HomeSettingsView`). Sans lui, un réglage ne
         // s'appliquait qu'au prochain « tirer pour rafraîchir ».

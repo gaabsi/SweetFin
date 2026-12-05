@@ -71,6 +71,21 @@ final class HomeWatchlistViewModel: ViewModel, WithRefresh {
     init(items: [EnhancedFinWatchlistItem]) {
         self.items = items
         super.init()
+
+        // SweetFin : un retrait disparaît tout de suite ; un ajout relit la liste (le
+        // serveur a déjà confirmé). Liste devenue vide : l'Accueil se reconstruit (Mes
+        // médias reprend la place, voir `HomeContentGroupProvider`).
+        Notifications[.didChangeWatchlist].publisher
+            .sink { [weak self] change in
+                guard let self else { return }
+                if change.isInWatchlist {
+                    refresh()
+                } else {
+                    self.items.removeAll { $0.mediaKey == change.mediaKey }
+                    if self.items.isEmpty { Notifications[.didRequestGlobalRefresh].post() }
+                }
+            }
+            .store(in: &cancellables)
     }
 
     func refresh() {

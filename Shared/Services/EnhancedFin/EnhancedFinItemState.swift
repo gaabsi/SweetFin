@@ -12,6 +12,12 @@ import JellyfinAPI
 import Logging
 import SwiftUI
 
+/// SweetFin : un titre entré dans « Ma liste » ou sorti (`didChangeWatchlist`).
+struct WatchlistChange {
+    let mediaKey: String
+    let isInWatchlist: Bool
+}
+
 /// Mon état sur un média — note, watchlist, suivi — et les actions qui le changent.
 ///
 /// Partagé entre les trois boutons de la barre d'actions : sans ça chacun ferait
@@ -127,14 +133,22 @@ final class EnhancedFinItemState: ObservableObject {
     func toggleWatchlist() async {
         let previous = isInWatchlist
         isInWatchlist.toggle()
+        // Un retrait se voit tout de suite dans « Ma liste » ; un ajout, une fois confirmé
+        // (la tuile a besoin de ce que le serveur sait du titre).
+        if previous { notifyWatchlist() }
 
-        await perform(revert: { self.isInWatchlist = previous }) { client in
+        await perform(revert: {
+            self.isInWatchlist = previous
+            if previous { self.notifyWatchlist() }
+        }) { client in
             if previous {
                 try await client.removeFromWatchlist(self.mediaKey)
             } else {
                 try await client.addToWatchlist(self.mediaKey)
             }
         }
+
+        if !previous, isInWatchlist { notifyWatchlist() }
     }
 
     /// Ajout seul, pour le menu d'appui long : il ne connaît pas l'état, et ajouter
@@ -147,6 +161,13 @@ final class EnhancedFinItemState: ObservableObject {
         await perform(revert: { self.isInWatchlist = previous }) { client in
             try await client.addToWatchlist(self.mediaKey)
         }
+
+        if !previous, isInWatchlist { notifyWatchlist() }
+    }
+
+    /// Prévient « Ma liste » (Accueil) de l'état courant du titre.
+    private func notifyWatchlist() {
+        Notifications[.didChangeWatchlist].post(WatchlistChange(mediaKey: mediaKey, isInWatchlist: isInWatchlist))
     }
 
     func toggleFollow() async {

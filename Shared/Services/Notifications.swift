@@ -120,6 +120,12 @@ extension Notifications.Key {
         Key("didChangeWatchState")
     }
 
+    /// SweetFin : un titre est entré dans « Ma liste » ou en est sorti. La rangée de
+    /// l'Accueil se met à jour sans attendre son prochain rechargement.
+    static var didChangeWatchlist: Key<WatchlistChange> {
+        Key("didChangeWatchlist")
+    }
+
     static var didRequestGlobalRefresh: Key<Void> {
         Key("didRequestGlobalRefresh")
     }
