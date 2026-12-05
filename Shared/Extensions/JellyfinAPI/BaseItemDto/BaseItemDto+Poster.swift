@@ -364,9 +364,7 @@ private struct BaseItemDtoPosterContextMenu: View {
             }
         }
 
-        // Hors médiathèque : film ou épisode seulement, le plugin ne marque pas une série
-        // entière en un appel.
-        if item.canBePlayed, !isSynthetic || [.movie, .episode].contains(item.type) {
+        if item.canBeMarkedPlayed {
             Button(isPlayed ? L10n.markAsUnplayed : L10n.markAsPlayed, systemImage: isPlayed ? "circle" : "checkmark.circle") {
                 Task {
                     await toggleIsPlayed()

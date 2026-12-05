@@ -54,10 +54,8 @@ struct ItemActionButtons: View {
     ) -> Bool {
         switch button {
         case .played:
-            // SweetFin : un film de découverte se marque vu aussi, dans le plugin
-            // (voir `ItemContentGroupProvider.setIsPlayed`).
-            provider.item.canBePlayed
-                || (EnhancedFinSyntheticItem.isSynthetic(provider.item.id) && provider.item.type == .movie)
+            // SweetFin : même règle que l'appui long (`canBeMarkedPlayed`).
+            provider.item.canBeMarkedPlayed
         case .playback:
             provider.item.presentPlayButton && provider.mediaPlayerItemProvider?.mediaSource != nil
         case .refresh:

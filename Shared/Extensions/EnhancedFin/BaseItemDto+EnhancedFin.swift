@@ -65,6 +65,19 @@ extension BaseItemDto {
         }
     }
 
+    /// SweetFin : « Marquer comme vu » a un sens pour cet item. Une seule règle pour le menu
+    /// ⋯ de la fiche et l'appui long.
+    ///
+    /// Jamais sur une série : un tap marquait (ou effaçait) d'un coup toute la série, sans
+    /// rien rafraîchir. Une série se marque saison par saison, dans la feuille des épisodes.
+    /// Item synthétique (Explorer) : film ou épisode seulement.
+    var canBeMarkedPlayed: Bool {
+        if EnhancedFinSyntheticItem.isSynthetic(id) {
+            return [.movie, .episode].contains(type)
+        }
+        return canBePlayed && type != .series
+    }
+
     /// SweetFin : marque l'item vu ou non vu, là où son état vit — Jellyfin pour un item
     /// du serveur, le plugin pour un item hors médiathèque (sa saison et son épisode, 0/0
     /// pour un film). Seule façon de le faire : appui long et menu de la fiche.
