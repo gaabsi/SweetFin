@@ -14,7 +14,9 @@ import SwiftUI
 ///
 /// Demande à Apple la version publiée (`itunes.apple.com/lookup`, par identifiant d'app :
 /// rien sur l'utilisateur n'est envoyé). Conseillée seulement : « Plus tard » la fait taire
-/// 24 h. Jamais pendant une lecture. iOS seulement : Apple ne renvoie pas la version
+/// 24 h, comme « Mettre à jour » (si l'on revient sans avoir mis à jour). Jamais pendant une
+/// lecture, jamais avant l'Accueil, jamais dans la session où l'app demande la permission des
+/// notifications (une demande à la fois). iOS seulement : Apple ne renvoie pas la version
 /// tvOS, et l'Apple TV met ses apps à jour toute seule par défaut.
 @MainActor
 final class AppUpdateCheck: ObservableObject {
@@ -47,7 +49,9 @@ final class AppUpdateCheck: ObservableObject {
 
     /// Demande à Apple la version publiée et la propose si elle est plus récente.
     func check() async {
-        guard !Container.shared.userSessionManager().hasActivePlayback else { return }
+        await LaunchSplash.shared.homeShown()
+        guard !PushNotifications.shared.isAskingPermission,
+              !Container.shared.userSessionManager().hasActivePlayback else { return }
         guard Date.now.timeIntervalSince(lastCheck) > Self.minimumInterval else { return }
         lastCheck = .now
 
@@ -55,14 +59,13 @@ final class AppUpdateCheck: ObservableObject {
         available = release
     }
 
-    /// « Plus tard » : plus de proposition pendant 24 h.
+    /// « Plus tard » ou « Mettre à jour » : plus de proposition pendant 24 h.
     func postpone() {
         Defaults[.updatePostponedAt] = .now
         available = nil
     }
 
-    /// Ferme la proposition sans rien retenir (« Mettre à jour » : si l'utilisateur revient
-    /// sans avoir mis à jour, elle reviendra à la prochaine vérification).
+    /// Ferme la proposition sans rien retenir (fermée par le système).
     func close() {
         available = nil
     }
@@ -155,7 +158,7 @@ private struct AppUpdateAlertModifier: ViewModifier {
             ) { release in
                 Button(SettingsStrings.update) {
                     openURL(release.trackViewUrl)
-                    updateCheck.close()
+                    updateCheck.postpone()
                 }
                 Button(SettingsStrings.later, role: .cancel) {
                     updateCheck.postpone()

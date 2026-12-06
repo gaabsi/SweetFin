@@ -27,6 +27,8 @@ final class CompanionCrypto {
         let nonce = makeNonce(decryptNonce)
         decryptNonce += 1
         let data = Data(ciphertextAndTag)
+        // SweetFin : un message plus court que l'étiquette (16 octets) ferait planter `prefix`.
+        guard data.count >= 16 else { throw CryptoKitError.incorrectParameterSize }
         let tagStart = data.count - 16
         let sealedBox = try ChaChaPoly.SealedBox(
             nonce: nonce,

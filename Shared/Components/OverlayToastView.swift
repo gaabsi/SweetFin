@@ -24,6 +24,9 @@ struct OverlayToastView<Content: View>: View {
     @StateObject
     private var toastProxy: ToastProxy
 
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
+
     private let content: Content
 
     /// SweetFin : marge lue sur la fenêtre, pas dans l'environnement. Sans valeur posée par
@@ -63,13 +66,14 @@ struct OverlayToastView<Content: View>: View {
                     OverlayToastContent()
                         .environmentObject(toastProxy)
                         .padding(.top, topPadding)
-                        .transition(.offset(y: -20).combined(with: .opacity))
+                        .padding(.horizontal)
+                        .transition(reduceMotion ? .opacity : .offset(y: -20).combined(with: .opacity))
 
                     Spacer()
                 }
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: toastProxy.isPresenting)
+        .animation(ToastProxy.animation(isShown: toastProxy.isPresenting), value: toastProxy.isPresenting)
     }
 }
 
@@ -101,17 +105,21 @@ private struct OverlayToastContent: View {
                     .frame(width: iconSize, height: iconSize)
             }
 
+            // SweetFin : une phrase longue (erreur) passe sur 3 lignes au plus ; rayon de la
+            // moitié de la hauteur minimale = capsule sur une ligne, carte arrondie au-delà.
             proxy.title
                 .font(textFont)
                 .fontWeight(.bold)
                 .monospacedDigit()
+                .lineLimit(3)
+                .multilineTextAlignment(.center)
         }
         .padding(contentPadding)
         .frame(minHeight: minHeight)
         .backport
         .glassEffect(
             .regular.interactive(!UIDevice.isTV),
-            in: .capsule
+            in: RoundedRectangle(cornerRadius: minHeight / 2, style: .continuous)
         )
     }
 

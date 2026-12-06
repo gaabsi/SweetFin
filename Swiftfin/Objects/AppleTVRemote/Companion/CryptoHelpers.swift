@@ -1,7 +1,7 @@
 import Foundation
 import CryptoKit
 
-/// Shared cryptographic helpers used across pair-setup, pair-verify, and AirPlay.
+/// Shared cryptographic helpers used across pair-setup and pair-verify.
 enum CryptoHelpers {
 
     /// Pad a short string (e.g. "PS-Msg05") into a 12-byte right-aligned ChaCha20 nonce.

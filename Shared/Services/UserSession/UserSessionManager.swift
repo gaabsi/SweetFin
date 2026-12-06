@@ -119,7 +119,7 @@ final class UserSessionManager: ObservableObject {
 
         #if os(iOS)
         // Plus d'invitations en notification push pour ce compte sur cet appareil.
-        await SyncPlayPush.shared.unregister()
+        await PushNotifications.shared.unregister()
         #endif
 
         Defaults[.lastSignedInUserID] = .signedOut

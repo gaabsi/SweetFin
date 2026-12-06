@@ -32,6 +32,15 @@ final class LaunchSplash: ObservableObject {
         guard !isHomeReady else { return }
         isHomeReady = true
     }
+
+    /// Attend que l'Accueil soit affiché et que le logo soit parti : rien ne s'affiche
+    /// par-dessus le logo (un toast demandé pendant le lancement n'était jamais dessiné, vu
+    /// image par image au simulateur), ni pendant la connexion.
+    func homeShown() async {
+        for await ready in $isHomeReady.values where ready { break }
+        // Le logo reste au moins 0,6 s puis grossit 0,45 s (`LaunchSplashOverlay`).
+        try? await Task.sleep(for: .milliseconds(1200))
+    }
 }
 
 /// SweetFin : suite de l'écran de lancement d'iOS (`UILaunchScreen`), posée par `RootView`

@@ -266,6 +266,8 @@ final class PairSetup {
         let symmetricKey = SymmetricKey(data: encryptionKey)
 
         let edBytes = Data(encryptedData)
+        // SweetFin : un champ plus court que l'étiquette (16 octets) ferait planter `prefix`.
+        guard edBytes.count >= 16 else { throw Error.invalidServerResponse }
         let tagStart = edBytes.count - 16
         let sealedBox = try ChaChaPoly.SealedBox(
             nonce: nonce,

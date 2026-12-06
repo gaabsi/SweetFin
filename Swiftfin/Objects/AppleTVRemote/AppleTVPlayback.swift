@@ -60,17 +60,17 @@ enum AppleTVPlayback {
         defer { isPlaying = false }
 
         do {
-            toast.present(String(format: SettingsStrings.wakingAppleTV, device.name), systemName: "appletv")
+            toast.present(String(format: SettingsStrings.wakingAppleTV, device.name), systemName: "appletv", duration: .untilReplaced)
             async let playable = playableItem(resolve)
             try await AppleTVRemote.shared.wakeAndLaunchSweetFin(on: device)
 
-            toast.present(SettingsStrings.startingPlayback, systemName: "appletv")
+            toast.present(SettingsStrings.startingPlayback, systemName: "appletv", duration: .untilReplaced)
             let sessionID = try await waitForTVSession(of: device)
             try await sendPlay(try await playable, to: sessionID)
 
             toast.present(String(format: SettingsStrings.playingOn, device.name), systemName: "appletv.fill")
         } catch {
-            toast.present(error.localizedDescription, systemName: "exclamationmark.triangle")
+            toast.present(error.localizedDescription, systemName: "exclamationmark.triangle", duration: .long)
         }
     }
 

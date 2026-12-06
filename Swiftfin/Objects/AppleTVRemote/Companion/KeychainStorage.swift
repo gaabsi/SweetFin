@@ -25,7 +25,8 @@ public enum KeychainStorage {
             kSecAttrService as String: service,
             kSecAttrAccount as String: deviceID,
             kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlocked,
+            // SweetFin : clés d'appairage propres à cet appareil, jamais restaurées ailleurs.
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
         ]
 
         let status = SecItemAdd(addQuery as CFDictionary, nil)

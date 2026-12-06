@@ -27,8 +27,4 @@ enum LastConnectedDeviceStorage {
             return nil
         }
     }
-
-    static func clear() {
-        userDefaults.removeObject(forKey: storageKey)
-    }
 }

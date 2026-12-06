@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "comment": "Autorisation Réseau local (serveur Jellyfin, Apple TV)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SweetFin uses the local network to connect to your Jellyfin server and to wake your Apple TV."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SweetFin utilise le réseau local pour se connecter à ton serveur Jellyfin et allumer ton Apple TV."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

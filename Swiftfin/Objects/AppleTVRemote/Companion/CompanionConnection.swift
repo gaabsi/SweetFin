@@ -246,7 +246,11 @@ final class CompanionConnection {
                     let decrypted = try crypto.decrypt(frame.payload, aad: aad)
                     processed = CompanionFrame(type: frame.type, payload: decrypted)
                 } catch {
+                    // SweetFin : une trame qui ne se déchiffre pas n'est pas de l'Apple TV
+                    // appairée (injectée sur le réseau) : jamais traitée, connexion fermée.
                     log.error("Decrypt failed: \(error.localizedDescription)")
+                    disconnect()
+                    return
                 }
             }
 

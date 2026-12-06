@@ -10,7 +10,7 @@ import Foundation
 
 // SweetFin : pilotage d'une Apple TV par le protocole Companion (celui de la télécommande du
 // Centre de contrôle), pour « Lire sur… » : la réveiller et y ouvrir SweetFin. La lecture
-// elle-même passe ensuite par Jellyfin (`Paths.play`). Moteur : dossier `Companion`
+// elle-même passe ensuite par Jellyfin (commande générale `PlayMediaSource`, `AppleTVPlayback`). Moteur : dossier `Companion`
 // (itsytv-core, licence MIT). Ouverture par identifiant d'app et non par URL : une URL
 // déclenche une confirmation de tvOS (« Open in SweetFin ? »).
 
@@ -18,18 +18,25 @@ import Foundation
 @MainActor
 final class AppleTVRemote: ObservableObject {
 
-    enum Failure: LocalizedError {
+    enum Failure: LocalizedError, Equatable {
         case notPaired
+        /// L'appareil qui répond ne prouve pas être l'Apple TV appairée (réinitialisée,
+        /// remplacée, ou un autre appareil du réseau) : il faut appairer à nouveau.
+        case identityChanged
         case unreachable
         case rejected
         case timedOut
+        case wrongPIN
+        case tooManyAttempts
 
         var errorDescription: String? {
             switch self {
-            case .notPaired: "This Apple TV is not paired."
-            case .unreachable: "The Apple TV can't be reached."
-            case .rejected: "The Apple TV refused the request."
-            case .timedOut: "The Apple TV didn't answer in time."
+            case .notPaired, .identityChanged: SettingsStrings.appleTVNotPaired
+            case .unreachable: SettingsStrings.appleTVUnreachable
+            case .rejected: SettingsStrings.appleTVRejected
+            case .timedOut: SettingsStrings.appleTVTimedOut
+            case .wrongPIN: SettingsStrings.wrongPairingCode
+            case .tooManyAttempts: SettingsStrings.tooManyPairingAttempts
             }
         }
     }
@@ -119,6 +126,10 @@ final class AppleTVRemote: ObservableObject {
             setPaired(pairedDevices.filter { $0.id != link.device.id } + [link.device])
         } catch let failure as Failure {
             throw failure
+        } catch PairSetup.Error.srpVerificationFailed, PairSetup.Error.serverError(2) {
+            throw Failure.wrongPIN
+        } catch PairSetup.Error.serverError(5) {
+            throw Failure.tooManyAttempts
         } catch {
             throw Failure.rejected
         }
@@ -148,12 +159,7 @@ final class AppleTVRemote: ObservableObject {
         let link = CompanionLink(device: device)
         defer { link.close() }
         try await link.open()
-        do {
-            try await link.verify(credentials)
-        } catch Failure.notPaired {
-            forget(device)
-            throw Failure.notPaired
-        }
+        try await link.verify(credentials)
         try await link.startRemoteSession()
         try await link.request { link.connection.pressButton(.wake, completion: $0) }
         try await link.request { link.connection.launchApp(bundleID: Self.tvAppBundleID, completion: $0) }
@@ -251,10 +257,12 @@ private final class CompanionLink {
         connection.send(frame: verify.startVerify())
         do {
             connection.send(frame: try verify.processAndProve(m2Frame: try await next(.pairVerifyNext)))
-        } catch PairVerify.Error.identityMismatch {
-            // Apple TV réinitialisée ou remplacée : les clés ne valent plus rien.
-            KeychainStorage.delete(for: device.id)
-            throw AppleTVRemote.Failure.notPaired
+        } catch PairVerify.Error.identityMismatch, PairVerify.Error.verificationFailed {
+            // Apple TV réinitialisée ou remplacée, ou un autre appareil sous son nom : rien ne
+            // permet de les distinguer, donc les clés ne sont pas effacées (un appareil du
+            // réseau ne doit pas pouvoir faire oublier l'appairage) ; appairer à nouveau les
+            // remplace.
+            throw AppleTVRemote.Failure.identityChanged
         }
         _ = try await next(.pairVerifyNext)
         guard let crypto = verify.deriveTransportKeys() else { throw AppleTVRemote.Failure.rejected }

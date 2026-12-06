@@ -19,12 +19,20 @@ import UserNotifications
 /// demandée. iOS ne pose la question qu'une fois ; ensuite `requestAuthorization` rend la
 /// réponse déjà donnée. Le jeton est redemandé à chaque vérification : iOS peut le changer.
 @MainActor
-final class SyncPlayPush {
+final class PushNotifications {
 
-    static let shared = SyncPlayPush()
+    static let shared = PushNotifications()
 
     /// Dernier jeton envoyé au serveur, à retirer à la déconnexion.
     private var registeredToken: String?
+
+    /// La question système est (ou va être) posée pendant cette session : l'alerte de mise à
+    /// jour attend la prochaine, deux demandes à la suite seraient de trop.
+    private(set) var isAskingPermission = false
+
+    /// Au-delà, une invitation touchée est périmée (groupe sans doute fermé, ou compte
+    /// connecté bien plus tard) : elle est ignorée.
+    private static let inviteLifetime: TimeInterval = 600
 
     private let logger = Logger.swiftfin()
 
@@ -36,8 +44,11 @@ final class SyncPlayPush {
     /// une fois l'Accueil affiché.
     func refresh() async {
         guard Defaults[.enhancedFinPushAvailable] else { return }
+        if await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined {
+            isAskingPermission = true
+        }
 
-        await waitForHome()
+        await LaunchSplash.shared.homeShown()
 
         let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
         guard granted else { return }
@@ -62,7 +73,12 @@ final class SyncPlayPush {
     }
 
     /// Déconnexion : le serveur n'envoie plus les invitations de ce compte sur cet appareil.
+    ///
+    /// Le jeton est aussi rendu à Apple : si le retrait sur le serveur échoue (hors ligne),
+    /// Apple le refusera au prochain envoi et le serveur l'oubliera. La connexion suivante en
+    /// redemande un (`refresh`).
     func unregister() async {
+        UIApplication.shared.unregisterForRemoteNotifications()
         guard let token = registeredToken,
               let client = Container.shared.currentUserSession()?.enhancedFinClient else { return }
 
@@ -76,9 +92,11 @@ final class SyncPlayPush {
     ///
     /// Paramètres :
     /// - invite (SyncPlayInvite) : le groupe et qui invite, lus dans la notification
-    func open(_ invite: SyncPlayInvite) async {
-        await waitForHome()
-        guard let manager = Container.shared.currentUserSession()?.syncPlayManager else { return }
+    /// - sentAt (Date) : date de la notification
+    func open(_ invite: SyncPlayInvite, sentAt: Date) async {
+        await LaunchSplash.shared.homeShown()
+        guard Date.now.timeIntervalSince(sentAt) < Self.inviteLifetime,
+              let manager = Container.shared.currentUserSession()?.syncPlayManager else { return }
 
         // Serveur injoignable : on affiche quand même, « Rejoindre » dira ce qu'il en est.
         if let groups = try? await manager.groups(), !groups.contains(where: { $0.groupID == invite.groupID }) {
@@ -86,15 +104,6 @@ final class SyncPlayPush {
             return
         }
         manager.show(invite)
-    }
-
-    /// Attend que l'Accueil soit affiché et que le logo de lancement soit parti : rien ne
-    /// s'affiche par-dessus le logo (un toast demandé pendant le lancement n'était jamais
-    /// dessiné, vu image par image au simulateur).
-    private func waitForHome() async {
-        for await ready in LaunchSplash.shared.$isHomeReady.values where ready { break }
-        // Le logo reste au moins 0,6 s puis grossit 0,45 s (`LaunchSplashOverlay`).
-        try? await Task.sleep(for: .milliseconds(1200))
     }
 
     /// L'invitation portée par une notification, `nil` pour une autre notification.
@@ -140,7 +149,7 @@ extension DownloadAppDelegate: UNUserNotificationCenterDelegate {
     /// iOS livre ici le jeton demandé par `registerForRemoteNotifications`.
     @objc
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        Task { await SyncPlayPush.shared.didRegister(deviceToken: deviceToken) }
+        Task { await PushNotifications.shared.didRegister(deviceToken: deviceToken) }
     }
 
     /// App au premier plan : une invitation passe par le bandeau de l'app (posé ici aussi, au
@@ -151,7 +160,7 @@ extension DownloadAppDelegate: UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        guard let invite = SyncPlayPush.invite(in: notification) else {
+        guard let invite = PushNotifications.invite(in: notification) else {
             completionHandler([.banner, .list, .sound])
             return
         }
@@ -165,8 +174,9 @@ extension DownloadAppDelegate: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        if let invite = SyncPlayPush.invite(in: response.notification) {
-            Task { await SyncPlayPush.shared.open(invite) }
+        if let invite = PushNotifications.invite(in: response.notification) {
+            let sentAt = response.notification.date
+            Task { await PushNotifications.shared.open(invite, sentAt: sentAt) }
         }
         completionHandler()
     }

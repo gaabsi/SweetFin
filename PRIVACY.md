@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: December 4, 2026_
+_Last updated: December 6, 2026_
 
 SweetFin does not collect, store or share any personal data. There is no account, no analytics, no advertising and no tracking.
 
@@ -16,6 +16,10 @@ SweetFin connects only to the Jellyfin server(s) you add. Your credentials, sett
 ## Apple TV
 
 If you pair an Apple TV to play on it, SweetFin talks to it only over your local network. The pairing keys stay in your device's Keychain; you can remove them in Settings → Apple TV.
+
+## Notifications
+
+If your server supports notifications and you allow them, SweetFin sends your device's notification token and the app's language to your Jellyfin server, so that it can notify you (for example of a WatchParty invitation). Your server delivers these notifications through Apple's Push Notification service. The token is removed from your server when you sign out, and you can turn notifications off at any time in iOS Settings.
 
 ## Third-party services
 

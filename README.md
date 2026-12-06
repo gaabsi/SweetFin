@@ -46,6 +46,7 @@ Everything below comes from the Swiftfin foundation SweetFin is built on.
 All of this works on any Jellyfin server, no plugin needed.
 
 - **Watch together (SyncPlay)**: create or join a group and play in sync with friends and family, with drift correction down to a few tens of milliseconds.
+- **Play on Apple TV**: pair your Apple TV once, then start a title on it from your iPhone or iPad. It wakes up, opens SweetFin and resumes where you left off.
 - **Offline downloads**: save movies, episodes or whole seasons, and watch them without a connection from a dedicated tab.
 - **Skip intro, recap and credits**, then jump straight to the next episode, using the media segments of your server.
 - **Smarter audio and subtitle lists**: grouped by language, duplicates removed, SDH and audio description shown only if you want them.

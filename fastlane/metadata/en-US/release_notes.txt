@@ -1,17 +1,16 @@
-A fresher home screen, made your way.
+Play on your Apple TV in one tap.
+
+APPLE TV
+• Play on Apple TV: pair your Apple TV once in Settings, then start any title on it from your iPhone or iPad. It wakes up, opens SweetFin and resumes where you left off
+
+WATCHPARTY
+• A lighter invitation banner: tap the check to join, swipe up to decline
 
 HOME
-• Choose and reorder your home sections in Settings → Home
-• My Watchlist right on the home screen, with a full grid you can filter
-• Continue Watching shows each title's logo and the season and episode
-• Cleaner posters, without titles underneath
+• A newly released episode brings its show back to the top of Continue Watching
+• My Watchlist updates as soon as you add or remove a title
 
-SHOWS & MOVIES
-• Season year and "Airing" badges on season posters
-• A new icon for "Loved It!", your favorite titles
-
-CALENDAR
-• A clearer, planner-style calendar
-• Your followed shows in a list you can expand
-
-Plus better VoiceOver support, Reduce Motion respected everywhere, simpler settings, and many fixes.
+ALSO
+• Seerr support
+• SweetFin lets you know when a new version is available
+• Plus many fixes.

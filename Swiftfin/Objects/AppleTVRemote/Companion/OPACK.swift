@@ -83,6 +83,7 @@ enum OPACK {
         case invalidTag(UInt8)
         case invalidUTF8
         case invalidPointer(Int)
+        case tooDeep
     }
 
     // MARK: - Encoding
@@ -218,10 +219,14 @@ enum OPACK {
     static func unpack(_ data: Data) throws -> Value {
         var offset = 0
         var objectList: [Value] = []
-        return try decode(data, offset: &offset, objectList: &objectList)
+        return try decode(data, offset: &offset, objectList: &objectList, depth: 0)
     }
 
-    private static func decode(_ data: Data, offset: inout Int, objectList: inout [Value]) throws -> Value {
+    /// SweetFin : profondeur bornée, un message piégé (imbrications sans fin) ne doit pas épuiser la pile.
+    private static let maxDepth = 32
+
+    private static func decode(_ data: Data, offset: inout Int, objectList: inout [Value], depth: Int) throws -> Value {
+        guard depth <= maxDepth else { throw Error.tooDeep }
         guard offset < data.count else { throw Error.unexpectedEnd }
         let tag = data[offset]
         offset += 1
@@ -337,12 +342,12 @@ enum OPACK {
             var items: [Value] = []
             if endless {
                 while offset < data.count && data[offset] != 0x03 {
-                    items.append(try decode(data, offset: &offset, objectList: &objectList))
+                    items.append(try decode(data, offset: &offset, objectList: &objectList, depth: depth + 1))
                 }
                 if offset < data.count { offset += 1 } // consume terminator
             } else {
                 for _ in 0..<count {
-                    items.append(try decode(data, offset: &offset, objectList: &objectList))
+                    items.append(try decode(data, offset: &offset, objectList: &objectList, depth: depth + 1))
                 }
             }
             return .array(items)
@@ -353,15 +358,15 @@ enum OPACK {
             var pairs: [(key: Value, value: Value)] = []
             if endless {
                 while offset < data.count && data[offset] != 0x03 {
-                    let key = try decode(data, offset: &offset, objectList: &objectList)
-                    let val = try decode(data, offset: &offset, objectList: &objectList)
+                    let key = try decode(data, offset: &offset, objectList: &objectList, depth: depth + 1)
+                    let val = try decode(data, offset: &offset, objectList: &objectList, depth: depth + 1)
                     pairs.append((key: key, value: val))
                 }
                 if offset < data.count { offset += 1 } // consume terminator
             } else {
                 for _ in 0..<count {
-                    let key = try decode(data, offset: &offset, objectList: &objectList)
-                    let val = try decode(data, offset: &offset, objectList: &objectList)
+                    let key = try decode(data, offset: &offset, objectList: &objectList, depth: depth + 1)
+                    let val = try decode(data, offset: &offset, objectList: &objectList, depth: depth + 1)
                     pairs.append((key: key, value: val))
                 }
             }
@@ -375,7 +380,7 @@ enum OPACK {
     // MARK: - Helpers
 
     private static func readBytes(_ data: Data, offset: inout Int, count: Int) throws -> [UInt8] {
-        guard offset + count <= data.count else { throw Error.unexpectedEnd }
+        guard count >= 0, count <= data.count - offset else { throw Error.unexpectedEnd }
         let bytes = Array(data[offset..<offset + count])
         offset += count
         return bytes
@@ -387,6 +392,8 @@ enum OPACK {
         for i in 0..<byteCount {
             result |= UInt64(bytes[i]) << (i * 8)
         }
+        // SweetFin : une longueur annoncée plus grande que le message est forcément fausse.
+        guard result <= UInt64(data.count) else { throw Error.unexpectedEnd }
         return Int(result)
     }
 

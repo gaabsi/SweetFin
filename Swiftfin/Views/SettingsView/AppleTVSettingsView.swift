@@ -10,8 +10,12 @@ import SwiftUI
 
 /// SweetFin : les Apple TV du réseau, à appairer pour « Lire sur… » (réveil et ouverture de
 /// SweetFin). Appairer = code à 4 chiffres affiché par la télé ; glisser une Apple TV
-/// appairée pour l'oublier.
+/// appairée pour l'oublier, même éteinte (les appairées sont listées sans être trouvées).
+/// Rien trouvé au bout de `searchTimeout` : un message d'aide remplace la roue.
 struct AppleTVSettingsView: View {
+
+    /// Au-delà, une recherche sans résultat n'en trouvera vraisemblablement pas.
+    private static let searchTimeout: Duration = .seconds(10)
 
     @ObservedObject
     private var remote = AppleTVRemote.shared
@@ -25,16 +29,28 @@ struct AppleTVSettingsView: View {
     @State
     private var pin = ""
     @State
+    private var pinMessage = SettingsStrings.pairingCodeMessage
+    @State
+    private var hasSearchedLong = false
+    @State
     private var error: Error?
+
+    /// Les Apple TV trouvées, puis les appairées absentes du réseau (éteintes, ailleurs).
+    private var listedDevices: [AppleTVDevice] {
+        remote.devices + remote.pairedDevices.filter { paired in !remote.devices.contains { $0.id == paired.id } }
+    }
 
     var body: some View {
         Form(systemImage: "appletv") {
             Section {
+                ForEach(listedDevices) { device in
+                    row(for: device)
+                }
                 if remote.devices.isEmpty {
-                    searchingRow
-                } else {
-                    ForEach(remote.devices) { device in
-                        row(for: device)
+                    if hasSearchedLong {
+                        notFoundRow
+                    } else {
+                        searchingRow
                     }
                 }
             } footer: {
@@ -45,6 +61,10 @@ struct AppleTVSettingsView: View {
         .onAppear {
             remote.startDiscovery()
         }
+        .task {
+            try? await Task.sleep(for: Self.searchTimeout)
+            hasSearchedLong = true
+        }
         .onDisappear {
             remote.stopDiscovery()
             remote.cancelPairing()
@@ -53,9 +73,10 @@ struct AppleTVSettingsView: View {
             TextField("0000", text: $pin)
                 .keyboardType(.numberPad)
             Button(SettingsStrings.pair) { submitPIN() }
+                .disabled(pin.count != 4)
             Button(L10n.cancel, role: .cancel) { remote.cancelPairing() }
         } message: {
-            Text(SettingsStrings.pairingCodeMessage)
+            Text(pinMessage)
         }
         .errorMessage($error)
     }
@@ -66,6 +87,16 @@ struct AppleTVSettingsView: View {
             Text(SettingsStrings.searchingAppleTVs)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    private var notFoundRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(SettingsStrings.noAppleTVFound)
+            Text(SettingsStrings.noAppleTVFoundHint)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// Une Apple TV : coche si appairée (glisser pour l'oublier), sinon bouton « Appairer ».
@@ -103,13 +134,15 @@ struct AppleTVSettingsView: View {
     ///
     /// Paramètres :
     /// - device (AppleTVDevice) : l'Apple TV à appairer
-    private func beginPairing(with device: AppleTVDevice) {
+    /// - message (String) : texte de la saisie (un nouveau code après une erreur)
+    private func beginPairing(with device: AppleTVDevice, message: String = SettingsStrings.pairingCodeMessage) {
         connectingID = device.id
         Task {
             defer { connectingID = nil }
             do {
                 try await remote.beginPairing(with: device)
                 pin = ""
+                pinMessage = message
                 pinDevice = device
                 isAskingPIN = true
             } catch {
@@ -123,10 +156,14 @@ struct AppleTVSettingsView: View {
         guard let device = pinDevice else { return }
         connectingID = device.id
         Task {
-            defer { connectingID = nil }
             do {
                 try await remote.finishPairing(pin: pin)
+                connectingID = nil
+            } catch AppleTVRemote.Failure.wrongPIN {
+                // L'Apple TV abandonne l'appairage : on en relance un, elle affiche un nouveau code.
+                beginPairing(with: device, message: SettingsStrings.wrongPairingCode)
             } catch {
+                connectingID = nil
                 self.error = error
             }
         }

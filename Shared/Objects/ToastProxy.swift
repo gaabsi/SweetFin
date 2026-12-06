@@ -23,6 +23,26 @@ struct Toaster: DynamicProperty {
 @MainActor
 class ToastProxy: ObservableObject {
 
+    /// SweetFin : durée d'affichage selon le message. Un toast de 2 s ne laisse pas lire une
+    /// erreur, et une étape en cours (« Lancement de la lecture… ») doit rester jusqu'à la
+    /// suivante.
+    enum Duration {
+        /// Confirmation brève (2 s).
+        case short
+        /// Erreur ou phrase longue (5 s).
+        case long
+        /// Étape en cours : reste jusqu'au message suivant (30 s au plus, filet de sécurité).
+        case untilReplaced
+
+        var seconds: TimeInterval {
+            switch self {
+            case .short: 2
+            case .long: 5
+            case .untilReplaced: 30
+            }
+        }
+    }
+
     @Published
     var isPresenting: Bool = false
     @Published
@@ -40,28 +60,30 @@ class ToastProxy: ObservableObject {
             }
     }
 
-    func present(_ title: String, systemName: String? = nil) {
-        present(Text(title), systemName: systemName)
+    /// Affiche le message et l'annonce à VoiceOver (un toast n'est jamais focalisé).
+    func present(_ title: String, systemName: String? = nil, duration: Duration = .short) {
+        present(Text(title), systemName: systemName, duration: duration)
+        AccessibilityNotification.Announcement(title).post()
     }
 
-    func present(_ title: Text, systemName: String? = nil) {
+    func present(_ title: Text, systemName: String? = nil, duration: Duration = .short) {
         self.title = title
         self.systemName = systemName
 
-        poke(equalsPrevious: title == self.title)
-    }
-
-    private func poke(equalsPrevious: Bool) {
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withAnimation(Self.animation(isShown: true)) {
             isPresenting = true
         }
-
-        pokeTimer.poke()
+        pokeTimer.poke(interval: duration.seconds)
     }
 
     func dismiss() {
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withAnimation(Self.animation(isShown: false)) {
             isPresenting = false
         }
+    }
+
+    /// Entrée `standard`, sortie deux fois plus rapide ; fondu seul si les animations sont réduites.
+    static func animation(isShown: Bool) -> Animation? {
+        Design.Motion.presence(isShown, reduceMotion: UIAccessibility.isReduceMotionEnabled)
     }
 }

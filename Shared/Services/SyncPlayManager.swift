@@ -89,6 +89,11 @@ final class SyncPlayManager: ObservableObject {
     @Published
     private(set) var notice: SyncPlayNotice?
 
+    /// Ce qu'affiche le bandeau : une invitation, sinon un message ; `nil` = rien.
+    var bannerID: UUID? {
+        pendingInvite?.id ?? notice?.id
+    }
+
     /// Média du groupe : SyncPlay ne s'occupe que de lui.
     private var itemID: String?
     private var playlistItemID: String?

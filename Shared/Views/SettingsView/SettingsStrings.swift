@@ -22,10 +22,33 @@ enum SettingsStrings {
     // Apple TV (« Lire sur… »)
     static let appleTV = String(localized: "Apple TV", table: "SweetFin")
     static let appleTVFooter = String(
-        localized: "Pair an Apple TV to turn it on and play on it from SweetFin. Your iPhone and Apple TV must be on the same network.",
+        localized: "Pair an Apple TV to turn it on and play on it from SweetFin. This device and the Apple TV must be on the same network. Swipe a paired Apple TV to forget it.",
         table: "SweetFin"
     )
     static let searchingAppleTVs = String(localized: "Searching for Apple TVs…", table: "SweetFin")
+    static let noAppleTVFound = String(localized: "No Apple TV Found", table: "SweetFin")
+    static let noAppleTVFoundHint = String(
+        localized: "Make sure the Apple TV is on, on the same network, and that SweetFin can access the local network (Settings → SweetFin).",
+        table: "SweetFin"
+    )
+    static let appleTVNotPaired = String(
+        localized: "This Apple TV is no longer paired. Pair it again in Settings → Apple TV.",
+        table: "SweetFin"
+    )
+    static let appleTVUnreachable = String(
+        localized: "Can't reach the Apple TV. Make sure it's on the same network.",
+        table: "SweetFin"
+    )
+    static let appleTVRejected = String(localized: "The Apple TV declined. Try again.", table: "SweetFin")
+    static let appleTVTimedOut = String(localized: "The Apple TV didn't respond in time.", table: "SweetFin")
+    static let wrongPairingCode = String(
+        localized: "Wrong code. Enter the new code shown on your TV.",
+        table: "SweetFin"
+    )
+    static let tooManyPairingAttempts = String(
+        localized: "Too many attempts. Try again in a few minutes.",
+        table: "SweetFin"
+    )
     static let pair = String(localized: "Pair", table: "SweetFin")
     static let paired = String(localized: "Paired", table: "SweetFin")
     static let forget = String(localized: "Forget", table: "SweetFin")

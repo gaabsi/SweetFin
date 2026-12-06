@@ -26,16 +26,6 @@ public enum CompanionButton: Int64 {
     case pageDown = 19
 }
 
-public enum InputAction {
-    case click
-    case doubleClick
-    case hold
-}
-
-public enum SwipeDirection {
-    case up, down, left, right
-}
-
 /// High-level command helpers for the Companion protocol.
 extension CompanionConnection {
 
@@ -43,28 +33,6 @@ extension CompanionConnection {
     func pressButton(_ button: CompanionButton, holdDuration: TimeInterval = 0.05, completion: ((Swift.Error?) -> Void)? = nil) {
         sendButtonDown(button)
         DispatchQueue.global().asyncAfter(deadline: .now() + holdDuration) { [weak self] in
-            self?.sendButtonUp(button, completion: completion)
-        }
-    }
-
-    /// Send a double-tap: two rapid press/release cycles.
-    func doubleTapButton(_ button: CompanionButton, completion: ((Swift.Error?) -> Void)? = nil) {
-        sendButtonDown(button)
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { [weak self] in
-            self?.sendButtonUp(button)
-            DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { [weak self] in
-                self?.sendButtonDown(button)
-                DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { [weak self] in
-                    self?.sendButtonUp(button, completion: completion)
-                }
-            }
-        }
-    }
-
-    /// Send a hold press: down, wait 1 second, up.
-    func holdButton(_ button: CompanionButton, duration: TimeInterval = 1.0, completion: ((Swift.Error?) -> Void)? = nil) {
-        sendButtonDown(button)
-        DispatchQueue.global().asyncAfter(deadline: .now() + duration) { [weak self] in
             self?.sendButtonUp(button, completion: completion)
         }
     }
@@ -107,46 +75,6 @@ extension CompanionConnection {
         )
     }
 
-    /// Send `_systemInfo` to the Apple TV. The reply carries `_osV` (and a
-    /// large grab-bag of device metadata we don't currently need) — we only
-    /// use the version field to drive empty-state copy on tvOS 26.5 beta,
-    /// which breaks `FetchLaunchableApplicationsEvent`.
-    ///
-    /// Field formats mirror pyatv's `_systemInfo` request so the device
-    /// accepts our identity payload.
-    func sendSystemInfo(
-        clientID: String,
-        clientPublicKey: Data,
-        deviceModel: String,
-        responseHandler: @escaping (OPACK.Value) -> Void
-    ) {
-        let stripped = clientID.replacingOccurrences(of: "-", with: "").lowercased()
-        let rpID = stripped.count >= 12
-            ? String(stripped.prefix(12))
-            : stripped + String(repeating: "0", count: 12 - stripped.count)
-        let macBytes = clientPublicKey.prefix(6)
-        let macSrc: [UInt8] = macBytes.count == 6
-            ? Array(macBytes)
-            : Array(macBytes) + Array(repeating: UInt8(0), count: 6 - macBytes.count)
-        let pubID = macSrc.map { String(format: "%02X", $0) }.joined(separator: ":")
-        sendRequest(
-            eventName: "_systemInfo",
-            content: .dictionary([
-                ("_bf", .int(0)),
-                ("_cf", .int(512)),
-                ("_clFl", .int(128)),
-                ("_i", .string(rpID)),
-                ("_idsID", .string(clientID)),
-                ("_pubID", .string(pubID)),
-                ("_sf", .int(256)),
-                ("_sv", .string("170.18")),
-                ("model", .string(deviceModel)),
-                ("name", .string("SweetFin")),
-            ]),
-            responseHandler: responseHandler
-        )
-    }
-
     /// Register a TV Remote Control session. Required precondition for
     /// tvOS 26.5+ to serve `FetchLaunchableApplicationsEvent` and
     /// `FetchAttentionState`; without this call the launcher daemon
@@ -164,21 +92,6 @@ extension CompanionConnection {
         )
     }
 
-    /// Fetch the list of launchable applications.
-    func fetchApps(completion: @escaping ([(bundleID: String, name: String)]) -> Void) {
-        sendRequest(eventName: "FetchLaunchableApplicationsEvent", content: .dict([]), responseHandler: { response in
-            var apps: [(bundleID: String, name: String)] = []
-            if let content = response["_c"]?.dictValue {
-                for pair in content {
-                    guard let bundleID = pair.key.stringValue,
-                          let name = pair.value.stringValue else { continue }
-                    apps.append((bundleID: bundleID, name: name))
-                }
-            }
-            completion(apps)
-        })
-    }
-
     /// Launch an app by bundle ID.
     func launchApp(bundleID: String, completion: ((Swift.Error?) -> Void)? = nil) {
         sendRequest(
@@ -189,78 +102,4 @@ extension CompanionConnection {
             completion: completion
         )
     }
-
-    /// Start a text input session. The response contains a session UUID and current text.
-    func startTextInput(responseHandler: @escaping (OPACK.Value) -> Void) {
-        sendRequest(eventName: "_tiStart", content: .dict([]), responseHandler: responseHandler)
-    }
-
-    /// Stop the current text input session.
-    func stopTextInput(responseHandler: ((OPACK.Value) -> Void)? = nil) {
-        sendRequest(eventName: "_tiStop", content: .dict([]), responseHandler: responseHandler)
-    }
-
-
-    // MARK: - Touch events (_hidT)
-
-    /// Touch phase values matching the Companion protocol.
-    enum TouchPhase: Int64 {
-        case press = 1
-        case hold = 3
-        case release = 4
-    }
-
-    /// Initialize the virtual touchpad. Must be called once before sending touch events.
-    func startTouchSession(completion: ((Swift.Error?) -> Void)? = nil) {
-        log.info("Starting touch session (1000x1000)")
-        touchBaseTimestamp = ProcessInfo.processInfo.systemUptime
-        sendRequest(eventName: "_touchStart", content: .dictionary([
-            ("_width", .float64(1000.0)),
-            ("_height", .float64(1000.0)),
-            ("_tFl", .int(0)),
-        ]), completion: completion)
-    }
-
-    /// Send a single touch event at the given coordinates (0–1000 range).
-    func sendTouchEvent(x: Int64, y: Int64, phase: TouchPhase) {
-        let ns = Int64((ProcessInfo.processInfo.systemUptime - touchBaseTimestamp) * 1_000_000_000)
-        sendEvent(name: "_hidT", content: .dictionary([
-            ("_ns", .int(ns)),
-            ("_tFg", .int(1)),
-            ("_cx", .float64(Double(x))),
-            ("_tPh", .int(phase.rawValue)),
-            ("_cy", .float64(Double(y))),
-        ]))
-    }
-
-    /// Send a swipe gesture as a sequence of touch events over time.
-    func sendSwipe(
-        startX: Int64, startY: Int64,
-        endX: Int64, endY: Int64,
-        durationMs: Int = 250,
-        completion: ((Swift.Error?) -> Void)? = nil
-    ) {
-        log.warning("swipe: (\(startX),\(startY)) → (\(endX),\(endY)) duration=\(durationMs)ms")
-        sendTouchEvent(x: startX, y: startY, phase: .press)
-
-        let stepMs = 16 // ~60fps, matching pyatv
-        let steps = durationMs / stepMs
-
-        for i in 1...steps {
-            let fraction = Double(i) / Double(steps)
-            let cx = Int64(Double(startX) + fraction * Double(endX - startX))
-            let cy = Int64(Double(startY) + fraction * Double(endY - startY))
-
-            DispatchQueue.global().asyncAfter(deadline: .now() + Double(i * stepMs) / 1000.0) { [weak self] in
-                if i < steps {
-                    self?.sendTouchEvent(x: cx, y: cy, phase: .hold)
-                } else {
-                    self?.sendTouchEvent(x: cx, y: cy, phase: .release)
-                    completion?(nil)
-                }
-            }
-        }
-    }
-
-
 }

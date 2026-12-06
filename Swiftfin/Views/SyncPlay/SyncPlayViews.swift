@@ -262,10 +262,22 @@ struct SyncPlayInviteBanner: ViewModifier {
             // Visible seulement pendant une invitation : visible en permanence, la fenêtre
             // pilotait l'orientation de la scène (iOS 26) et le lecteur restait dessiné en
             // portrait dans une scène en paysage.
-            .onChange(of: bannerID) { _, id in
-                window?.isHidden = id == nil
+            .onChange(of: manager.bannerID) { _, id in
+                if id != nil {
+                    window?.isHidden = false
+                    return
+                }
+                // Masquée seulement après l'animation de sortie (sinon le bandeau disparaît
+                // d'un coup), sauf si un nouveau bandeau est arrivé entre-temps.
+                Task {
+                    try? await Task.sleep(for: Self.hideDelay)
+                    if manager.bannerID == nil { window?.isHidden = true }
+                }
             }
     }
+
+    /// Un peu plus que la sortie du bandeau (`Design.Motion.exit`).
+    private static let hideDelay: Duration = .milliseconds(250)
 
     /// Crée la fenêtre du bandeau, juste au-dessus de celle de l'app. Elle ne devient
     /// jamais la fenêtre principale (le clavier reste celui de l'app), mais visible, elle
@@ -287,13 +299,8 @@ struct SyncPlayInviteBanner: ViewModifier {
         window.windowLevel = appWindow.windowLevel + 1
         window.overrideUserInterfaceStyle = appWindow.overrideUserInterfaceStyle
         window.tintColor = appWindow.tintColor
-        window.isHidden = bannerID == nil
+        window.isHidden = manager.bannerID == nil
         self.window = window
-    }
-
-    /// Ce qu'affiche le bandeau : une invitation, sinon un message ; `nil` = rien.
-    private var bannerID: UUID? {
-        manager.pendingInvite?.id ?? manager.notice?.id
     }
 }
 
@@ -355,12 +362,28 @@ private struct SyncPlayInviteBannerView: View {
     private static let duration: Duration = .seconds(15)
     /// Un message sans action se lit en un coup d'œil.
     private static let noticeDuration: Duration = .seconds(4)
+    /// VoiceOver : le temps d'entendre l'annonce puis d'atteindre le bandeau.
+    private static let voiceOverDuration: Duration = .seconds(60)
+    /// Balayage vers le haut au-delà duquel l'invitation est refusée.
+    private static let declineDistance: CGFloat = 40
+    /// Largeur d'une bannière iOS : sur iPad et en paysage, la carte ne prend pas tout l'écran.
+    private static let maxWidth: CGFloat = 500
 
     @ObservedObject
     var manager: SyncPlayManager
 
     @Default(.accentColor)
     private var accentColor
+
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled)
+    private var voiceOverEnabled
+
+    /// Déplacement du bandeau pendant un balayage : il suit le doigt vers le haut, résiste
+    /// vers le bas.
+    @State
+    private var dragOffset: CGFloat = 0
 
     /// Reçoit le cadre du bandeau (dans la fenêtre), `.zero` quand il disparaît.
     let onFrameChange: (CGRect) -> Void
@@ -370,35 +393,60 @@ private struct SyncPlayInviteBannerView: View {
             Color.clear
 
             if let invite = manager.pendingInvite {
-                banner(invite)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: onFrameChange)
-                    .onDisappear { onFrameChange(.zero) }
+                placed(banner(invite), announcement: SyncPlayStrings.invited(by: invite.from))
                     .task(id: invite.id) {
-                        try? await Task.sleep(for: Self.duration)
+                        dragOffset = 0
+                        try? await Task.sleep(for: voiceOverEnabled ? Self.voiceOverDuration : Self.duration)
                         guard !Task.isCancelled else { return }
                         manager.declineInvite()
                     }
             } else if let notice = manager.notice {
-                card {
-                    Text(notice.text)
-                        .font(.subheadline)
-                        .lineLimit(1)
-                        .foregroundStyle(Design.Palette.secondaryLabel)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: onFrameChange)
-                    .onDisappear { onFrameChange(.zero) }
-                    .onTapGesture { manager.dismissNotice() }
+                placed(noticeCard(notice), announcement: notice.text)
                     .task(id: notice.id) {
-                        try? await Task.sleep(for: Self.noticeDuration)
+                        try? await Task.sleep(for: voiceOverEnabled ? Self.voiceOverDuration : Self.noticeDuration)
                         guard !Task.isCancelled else { return }
                         manager.dismissNotice()
                     }
             }
         }
-        .animation(.spring, value: manager.pendingInvite?.id ?? manager.notice?.id)
+        .animation(Design.Motion.presence(manager.bannerID != nil, reduceMotion: reduceMotion), value: manager.bannerID)
+    }
+
+    /// Ce que partagent l'invitation et le message : arrivée par le haut (fondu seul si les
+    /// animations sont réduites), cadre transmis à la fenêtre, annonce VoiceOver (le bandeau
+    /// vit dans une fenêtre à part, jamais focalisée d'elle-même).
+    ///
+    /// Paramètres :
+    /// - content (some View) : la carte
+    /// - announcement (String) : ce que VoiceOver lit à l'arrivée
+    private func placed(_ content: some View, announcement: String) -> some View {
+        content
+            .frame(maxWidth: Self.maxWidth)
+            .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: onFrameChange)
+            .onAppear { AccessibilityNotification.Announcement(announcement).post() }
+            .onDisappear { onFrameChange(.zero) }
+    }
+
+    /// Un message (« La WatchParty de X est terminée »), sur deux lignes au plus ; le
+    /// toucher le ferme.
+    ///
+    /// Paramètres :
+    /// - notice (SyncPlayNotice) : le message
+    private func noticeCard(_ notice: SyncPlayNotice) -> some View {
+        Button {
+            manager.dismissNotice()
+        } label: {
+            card {
+                Text(notice.text)
+                    .font(.subheadline)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .foregroundStyle(Design.Palette.secondaryLabel)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     /// L'invitation, sur le modèle d'une bannière de notification iOS : une seule ligne
@@ -412,14 +460,19 @@ private struct SyncPlayInviteBannerView: View {
     /// - invite (SyncPlayInvite) : le groupe et qui invite
     private func banner(_ invite: SyncPlayInvite) -> some View {
         card {
-            HStack(spacing: 4) {
-                Text(invite.from)
-                    .fontWeight(.semibold)
-                    .lineLimit(1)
-                Text(SyncPlayStrings.inviteDetail)
-                    .foregroundStyle(Design.Palette.secondaryLabel)
-                    .lineLimit(1)
-                    .fixedSize()
+            // Une ligne si elle tient ; sinon (grand texte, nom long) le nom puis la phrase.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    inviteName(invite)
+                    inviteDetail
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    inviteName(invite)
+                    inviteDetail
+                        .lineLimit(2)
+                }
             }
             .font(.subheadline)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -435,14 +488,40 @@ private struct SyncPlayInviteBannerView: View {
                     .foregroundStyle(accentColor.overlayColor)
                     .frame(width: 34, height: 34)
                     .background(accentColor, in: .circle)
+                    // Rond de 34 pt, mais cible de 44 pt (minimum d'Apple).
+                    .frame(minWidth: Design.Size.minTarget, minHeight: Design.Size.minTarget)
+                    .contentShape(.rect)
             }
             .accessibilityLabel(SyncPlayStrings.join)
         }
+        .offset(y: dragOffset)
         .gesture(
-            DragGesture(minimumDistance: 10).onEnded { value in
-                if value.translation.height < -20 { manager.declineInvite() }
-            }
+            DragGesture(minimumDistance: 10)
+                .onChanged { value in
+                    let height = value.translation.height
+                    dragOffset = height < 0 ? height : height / 4
+                }
+                .onEnded { value in
+                    if value.translation.height < -Self.declineDistance || value.predictedEndTranslation.height < -2 * Self.declineDistance {
+                        manager.declineInvite()
+                    } else {
+                        withAnimation(Design.Motion.adaptive(Design.Motion.momentum, reduceMotion: reduceMotion)) {
+                            dragOffset = 0
+                        }
+                    }
+                }
         )
+    }
+
+    private func inviteName(_ invite: SyncPlayInvite) -> some View {
+        Text(invite.from)
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+    }
+
+    private var inviteDetail: some View {
+        Text(SyncPlayStrings.inviteDetail)
+            .foregroundStyle(Design.Palette.secondaryLabel)
     }
 
     /// La carte du bandeau, commune à l'invitation et aux messages : icône SyncPlay puis le

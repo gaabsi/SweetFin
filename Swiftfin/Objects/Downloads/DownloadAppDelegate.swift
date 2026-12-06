@@ -11,6 +11,9 @@ import UIKit
 
 /// SweetFin : seul point d'entrée qu'iOS offre quand il relance l'app pour un
 /// téléchargement terminé app fermée. SwiftUI n'a pas d'équivalent.
+///
+/// Les notifications push (délégué, jeton d'appareil, `didFinishLaunching`) sont dans
+/// l'extension de `PushNotifications.swift`.
 final class DownloadAppDelegate: NSObject, UIApplicationDelegate {
 
     func application(

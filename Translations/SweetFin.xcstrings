@@ -26,7 +26,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ t'invite pour une WatchParty\u00a0!"
+            "value": "%@ t'invite à une WatchParty\u00a0!"
           }
         }
       }
@@ -1041,16 +1041,6 @@
         }
       }
     },
-    "Pair an Apple TV to turn it on and play on it from SweetFin. Your iPhone and Apple TV must be on the same network.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appaire une Apple TV pour l'allumer et y lancer la lecture depuis SweetFin. L'iPhone et l'Apple TV doivent être sur le même réseau."
-          }
-        }
-      }
-    },
     "Searching for Apple TVs…": {
       "localizations": {
         "fr": {
@@ -1166,7 +1156,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ est connectée au compte de %2$@. Change de compte sur la télé."
+            "value": "Sur %1$@, SweetFin est connecté au compte de %2$@. Change de compte sur la télé."
           }
         }
       }
@@ -1236,7 +1226,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "t'invite pour une WatchParty"
+            "value": "t'invite à une WatchParty"
           }
         }
       }
@@ -1677,6 +1667,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout voir"
+          }
+        }
+      }
+    },
+    "Pair an Apple TV to turn it on and play on it from SweetFin. This device and the Apple TV must be on the same network. Swipe a paired Apple TV to forget it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appaire une Apple TV pour l'allumer et y lancer la lecture depuis SweetFin. Cet appareil et l'Apple TV doivent être sur le même réseau. Balaie une Apple TV appairée pour l'oublier."
+          }
+        }
+      }
+    },
+    "No Apple TV Found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune Apple TV trouvée"
+          }
+        }
+      }
+    },
+    "Make sure the Apple TV is on, on the same network, and that SweetFin can access the local network (Settings → SweetFin).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifie que l'Apple TV est allumée, sur le même réseau, et que SweetFin a accès au réseau local (Réglages → SweetFin)."
+          }
+        }
+      }
+    },
+    "This Apple TV is no longer paired. Pair it again in Settings → Apple TV.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette Apple TV n'est plus appairée. Appaire-la à nouveau dans Réglages → Apple TV."
+          }
+        }
+      }
+    },
+    "Can't reach the Apple TV. Make sure it's on the same network.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre l'Apple TV. Vérifie qu'elle est sur le même réseau."
+          }
+        }
+      }
+    },
+    "The Apple TV declined. Try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'Apple TV a refusé. Réessaie."
+          }
+        }
+      }
+    },
+    "The Apple TV didn't respond in time.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'Apple TV n'a pas répondu à temps."
+          }
+        }
+      }
+    },
+    "Wrong code. Enter the new code shown on your TV.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code incorrect. Saisis le nouveau code affiché sur la télé."
+          }
+        }
+      }
+    },
+    "Too many attempts. Try again in a few minutes.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop d'essais. Réessaie dans quelques minutes."
+          }
+        }
+      }
+    },
+    "Search in SweetFin": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans SweetFin"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher"
           }
         }
       }

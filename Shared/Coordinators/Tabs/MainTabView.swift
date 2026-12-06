@@ -17,9 +17,6 @@ struct MainTabView: View {
     #if os(tvOS)
     @Default(.Customization.tabBarPlacement)
     private var tabBarPlacement
-
-    @ObservedObject
-    private var siriSearch = SiriSearch.shared
     #endif
 
     @InjectedObject(\.userSessionManager)
@@ -194,7 +191,8 @@ struct MainTabView: View {
             }
             // `onReceive` reçoit aussi la valeur déjà là à l'abonnement : couvre le
             // lancement à froid (terme déposé avant que les onglets n'existent).
-            .onReceive(siriSearch.$query, perform: openSearchTab)
+            // Abonnement seul, sans observer l'objet : un terme ne redessine pas les onglets.
+            .onReceive(SiriSearch.shared.$query, perform: openSearchTab)
             #else
             // SweetFin : invitation SyncPlay reçue, quel que soit l'onglet.
             .ifLet(userSessionManager.currentSession?.syncPlayManager) { view, manager in
@@ -214,10 +212,10 @@ struct MainTabView: View {
                     }
                 }
                 // SweetFin : invitations SyncPlay en notification push (permission, jeton).
-                Task { await SyncPlayPush.shared.refresh() }
+                Task { await PushNotifications.shared.refresh() }
             }
             .onChange(of: enhancedFinPushAvailable) {
-                Task { await SyncPlayPush.shared.refresh() }
+                Task { await PushNotifications.shared.refresh() }
             }
             .onChange(of: offlineMonitor.isOffline) { wasOffline, isOffline in
                 guard wasOffline, !isOffline else { return }

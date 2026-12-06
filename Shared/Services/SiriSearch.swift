@@ -69,11 +69,11 @@ extension View {
 /// Intent système de recherche dans l'app : tvOS le reconnaît sans phrase ni réglage.
 struct SearchInSweetFinIntent: ShowInAppSearchResultsIntent {
 
-    static let title: LocalizedStringResource = "Search in SweetFin"
+    static let title = LocalizedStringResource("Search in SweetFin", table: "SweetFin")
 
     static let searchScopes: [StringSearchScope] = [.general, .movies, .tv]
 
-    @Parameter(title: "Search")
+    @Parameter(title: LocalizedStringResource("Search", table: "SweetFin"))
     var criteria: StringSearchCriteria
 
     @MainActor

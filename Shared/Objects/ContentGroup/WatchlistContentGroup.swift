@@ -81,7 +81,9 @@ final class HomeWatchlistViewModel: ViewModel, WithRefresh {
                 if change.isInWatchlist {
                     refresh()
                 } else {
-                    self.items.removeAll { $0.mediaKey == change.mediaKey }
+                    withAnimation(Design.Motion.adaptive(Design.Motion.standard, reduceMotion: UIAccessibility.isReduceMotionEnabled)) {
+                        self.items.removeAll { $0.mediaKey == change.mediaKey }
+                    }
                     if self.items.isEmpty { Notifications[.didRequestGlobalRefresh].post() }
                 }
             }
