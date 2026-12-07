@@ -37,10 +37,12 @@ extension FormatStyle where Self == Duration.UnitsFormatStyle {
         )
     }
 
+    // SweetFin : « 1 h 42 min » (`.condensedAbbreviated`), comme l'app Apple TV.
+    // ❌ `.abbreviated` : « 1 h et 42 min » en français.
     static var hourMinuteAbbreviated: Duration.UnitsFormatStyle {
         Duration.UnitsFormatStyle(
             allowedUnits: [.hours, .minutes],
-            width: .abbreviated
+            width: .condensedAbbreviated
         )
     }
 

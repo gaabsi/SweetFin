@@ -58,7 +58,8 @@ final class ExplorerItemProvider: ItemContentGroupProvider {
         // `enrich` : une fiche de découverte n'a ni logo, ni synopsis, ni casting
         // tant que le média n'est pas au référentiel, et c'est précisément là qu'on
         // en a besoin.
-        enhancedFinMedia = await fetchEnhancedFinMedia(mediaKey)
+        // Plugin muet au rafraîchissement : on garde sa fiche précédente.
+        enhancedFinMedia = await fetchEnhancedFinMedia(mediaKey) ?? enhancedFinMedia
 
         guard let media = enhancedFinMedia else {
             return try await _makeGroups(item: item, itemID: id)
@@ -90,6 +91,7 @@ final class ExplorerItemProvider: ItemContentGroupProvider {
             genres: media.genreNames,
             rating: media.voteAverage,
             cast: media.detail?.cast,
+            runtimeMinutes: media.detail?.runtime,
             isPlayed: media.me.progress?.watched == true
         )
     }

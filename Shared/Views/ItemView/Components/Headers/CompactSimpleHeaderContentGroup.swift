@@ -50,7 +50,10 @@ extension ItemView {
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
 
-                    MetadataHStack(item: provider.item)
+                    MetadataHStack(
+                        item: provider.item,
+                        seriesStatus: provider.enhancedFinMedia?.seriesStatus
+                    )
                 }
             }
 

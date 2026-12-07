@@ -73,7 +73,8 @@ class ItemContentGroupProvider: ViewModel, ContentGroupProvider {
         )
         let newRandomBackdropItem = try? await randomBackdropItem(for: fullItem)
 
-        enhancedFinMedia = await newEnhancedFinMedia
+        // Plugin muet au rafraîchissement : on garde sa fiche précédente (statut, Seerr).
+        enhancedFinMedia = await newEnhancedFinMedia ?? enhancedFinMedia
         item = fullItem
         mediaPlayerItemProvider = newMediaPlayerItemProvider
         randomBackdropItem = newRandomBackdropItem

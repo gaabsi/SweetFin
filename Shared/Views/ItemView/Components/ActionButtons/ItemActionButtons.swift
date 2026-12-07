@@ -97,7 +97,8 @@ struct ItemActionButtons: View {
         let bar = availableButtons(bar, for: provider)
         let menu = availableButtons(menu, for: provider)
 
-        let hasBarMenu = UIDevice.isTV && (menu.isNotEmpty || bar.count > maximumButtons)
+        let hasBarMenu = UIDevice.isTV
+            && (menu.isNotEmpty || bar.count > maximumButtons || MenuContent.hasSituationalEntries(for: provider))
         let visible = Array(bar.prefix(hasBarMenu ? maximumButtons - 1 : maximumButtons))
         let overflow = Array(bar.dropFirst(visible.count))
 
@@ -139,7 +140,11 @@ struct ItemActionButtons: View {
     }
 
     var body: some View {
-        let hasBarMenu = UIDevice.isTV && (overflowButtons.isNotEmpty || menuButtons.isNotEmpty)
+        let hasBarMenu = UIDevice.isTV && MenuContent(
+            provider: provider,
+            buttons: overflowButtons,
+            menuButtons: menuButtons
+        ).hasContent
 
         if buttons.isNotEmpty || hasBarMenu {
             HStack(alignment: .center, spacing: UIDevice.isTV ? 24 : 8) {
@@ -203,6 +208,48 @@ extension ItemActionButtons {
         let buttons: [ItemActionButton]
         let menuButtons: [ItemActionButton]
 
+        /// Le menu a au moins une entrée : boutons de la liste ou entrées de situation.
+        /// Sans ces dernières, une série sans bouton disponible perdait tout son « ⋯ »
+        /// (iOS et tvOS).
+        var hasContent: Bool {
+            buttons.isNotEmpty || menuButtons.isNotEmpty || Self.hasSituationalEntries(for: provider)
+        }
+
+        /// Entrées hors liste de boutons (Apple TV, suite de la série, Seerr) : mêmes
+        /// conditions que `body`, à tenir synchronisées.
+        ///
+        /// Parametres :
+        /// - provider (ItemContentGroupProvider) : la fiche
+        ///
+        /// Output :
+        /// - hasEntries (Bool) : au moins une de ces entrées s'affiche
+        static func hasSituationalEntries(for provider: ItemContentGroupProvider) -> Bool {
+            if seerrMedia(for: provider) != nil {
+                return true
+            }
+            #if os(iOS)
+            let canPlayOnAppleTV = provider.mediaPlayerItemProvider != nil
+                && AppleTVRemote.shared.pairedDevices.isNotEmpty
+            return canPlayOnAppleTV || provider.canDownloadSeason
+            #else
+            return false
+            #endif
+        }
+
+        /// Média à demander sur Seerr, s'il peut l'être depuis cette fiche.
+        ///
+        /// Parametres :
+        /// - provider (ItemContentGroupProvider) : la fiche
+        ///
+        /// Output :
+        /// - media (EnhancedFinMedia?) : le média, `nil` si la demande n'a pas de sens
+        private static func seerrMedia(for provider: ItemContentGroupProvider) -> EnhancedFinMedia? {
+            guard let media = provider.enhancedFinMedia,
+                  media.canRequestOnSeerr(isNative: !EnhancedFinSyntheticItem.isSynthetic(provider.item.id))
+            else { return nil }
+            return media
+        }
+
         var body: some View {
             Group {
                 ForEach(
@@ -240,9 +287,7 @@ extension ItemActionButtons {
                 // boutons : ce n'est pas une préférence, c'est une situation.
                 // `plus.circle` et non une flèche vers le bas : une demande à l'admin,
                 // pas un téléchargement (refus App Store 5.2.3, 2026-10-24).
-                if let media = provider.enhancedFinMedia,
-                   media.canRequestOnSeerr(isNative: !EnhancedFinSyntheticItem.isSynthetic(provider.item.id))
-                {
+                if let media = Self.seerrMedia(for: provider) {
                     Divider()
 
                     Button(SeerrStrings.requestOnSeerr, systemImage: "plus.circle") {

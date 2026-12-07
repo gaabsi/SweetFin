@@ -128,6 +128,7 @@ enum EnhancedFinSyntheticItem {
         genres: [String]? = nil,
         rating: Double? = nil,
         cast: [EnhancedFinCastMember]? = nil,
+        runtimeMinutes: Int? = nil,
         isPlayed: Bool = false
     ) -> BaseItemDto {
         let itemID = id(for: mediaKey)
@@ -153,6 +154,11 @@ enum EnhancedFinSyntheticItem {
         item.genres = genres
         item.communityRating = rating.map(Float.init)
         item.people = cast.map(people(from:))
+        // Lu par `MetadataHStack` (« 2021 · 1 h 40 min »), comme pour un film du serveur.
+        // Bornée : une valeur absurde ferait déborder le calcul des ticks.
+        item.runTimeTicks = runtimeMinutes.flatMap {
+            (1 ... 10000).contains($0) ? Duration.minutes($0).ticks : nil
+        }
         item.type = EnhancedFinMediaType(mediaKey: mediaKey) == .tv ? .series : .movie
         // Lu par le bouton natif « Marquer comme vu » du menu : sans `userData`,
         // `toggleIsPlayed` ne saurait pas dans quel état est le film.

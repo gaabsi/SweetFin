@@ -48,7 +48,7 @@ enum ItemStrings {
         role.replacingOccurrences(of: "(voice)", with: voiceRole, options: .caseInsensitive)
     }
 
-    /// Pastille d'une saison en cours de diffusion.
+    /// Saison ou série en cours de diffusion.
     static let airing = String(localized: "Airing", table: "SweetFin")
 
     /// Lu par VoiceOver sur une carte de saison (la barre ne dit rien).

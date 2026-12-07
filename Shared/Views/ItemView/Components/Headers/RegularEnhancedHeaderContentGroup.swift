@@ -95,8 +95,11 @@ extension ItemView {
                     VStack(alignment: .leading, spacing: 10) {
                         ItemView.Description(item: provider.item)
 
-                        MetadataHStack(item: provider.item)
-                            .foregroundStyle(.secondary)
+                        MetadataHStack(
+                            item: provider.item,
+                            seriesStatus: provider.enhancedFinMedia?.seriesStatus
+                        )
+                        .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                 }

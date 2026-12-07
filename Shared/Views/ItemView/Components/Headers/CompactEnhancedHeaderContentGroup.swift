@@ -75,7 +75,10 @@ extension ItemView {
                     .zIndex(10)
 
                     VStack(alignment: .center, spacing: 10) {
-                        MetadataHStack(item: provider.item)
+                        MetadataHStack(
+                            item: provider.item,
+                            seriesStatus: provider.enhancedFinMedia?.seriesStatus
+                        )
 
                         ItemView.ActionBar(provider: provider)
                             .frame(maxWidth: 300)

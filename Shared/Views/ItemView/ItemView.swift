@@ -119,7 +119,14 @@ struct ItemView: View {
     }
 
     var body: some View {
+        #if !os(tvOS)
         let (_, overflow, menu) = buttonConfiguration.resolvedButtons(for: provider)
+        let menuContent = ItemActionButtons.MenuContent(
+            provider: provider,
+            buttons: overflow,
+            menuButtons: menu
+        )
+        #endif
 
         ZStack {
             switch viewModel.state {
@@ -171,13 +178,9 @@ struct ItemView: View {
         #else
         .navigationBarMenuButton(
             isLoading: viewModel.background.is(.refreshing),
-            isHidden: overflow.isEmpty && menu.isEmpty
+            isHidden: !menuContent.hasContent
         ) {
-            ItemActionButtons.MenuContent(
-                provider: provider,
-                buttons: overflow,
-                menuButtons: menu
-            )
+            menuContent
         }
         #endif
     }

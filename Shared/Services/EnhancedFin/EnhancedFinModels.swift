@@ -458,6 +458,10 @@ struct EnhancedFinMedia: Decodable, Hashable {
     /// Film ou série, seulement si Seerr a répondu.
     let seerr: EnhancedFinSeerr?
 
+    /// Série en cours ou terminée selon TMDB, seulement avec `?detail=true`. Absent pour
+    /// un film, un statut que TMDB ne donne pas, ou un plugin plus ancien.
+    let seriesStatus: EnhancedFinSeriesStatus?
+
     /// SweetFin : « Demander sur Seerr » a un sens pour ce média.
     ///
     /// `isNative` : la fiche est un item du serveur, pas une fiche de découverte. Le
@@ -501,6 +505,21 @@ enum SeerrStatus: Int, Decodable {
 
     init(from decoder: any Decoder) throws {
         self = try Self(rawValue: decoder.singleValueContainer().decode(Int.self)) ?? .unknown
+    }
+}
+
+/// État d'une série selon TMDB, réduit par le plugin (annulée = terminée).
+///
+/// Une valeur inconnue se lit ``other`` : un statut nouveau ne doit pas faire échouer
+/// le décodage de la fiche.
+enum EnhancedFinSeriesStatus: String, Decodable {
+
+    case airing
+    case ended
+    case other
+
+    init(from decoder: any Decoder) throws {
+        self = try Self(rawValue: decoder.singleValueContainer().decode(String.self)) ?? .other
     }
 }
 
@@ -645,11 +664,15 @@ struct EnhancedFinMediaDetail: Decodable, Hashable {
     /// Réalisation d'un film, ou créateurs d'une série, déjà joints (« A, B »).
     let directors: String?
 
+    /// Durée d'un film en minutes, absente pour une série ou si TMDB ne la connaît pas.
+    let runtime: Int?
+
     private enum CodingKeys: String, CodingKey {
         case overview
         case cast
         case releaseDate
         case directors
+        case runtime
     }
 
     /// Décodage écrit à la main pour **isoler** le casting.
@@ -670,6 +693,8 @@ struct EnhancedFinMediaDetail: Decodable, Hashable {
         cast = try? container.decodeIfPresent([EnhancedFinCastMember].self, forKey: .cast)
         releaseDate = try container.decodeIfPresent(String.self, forKey: .releaseDate)
         directors = try container.decodeIfPresent(String.self, forKey: .directors)
+        // Même isolement que le casting : une durée illisible ne coûte que la durée.
+        runtime = (try? container.decodeIfPresent(Int.self, forKey: .runtime)) ?? nil
     }
 }
 
