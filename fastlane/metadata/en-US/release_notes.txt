@@ -1,16 +1,10 @@
-Play on your Apple TV in one tap.
+A small update with fixes and details.
 
-APPLE TV
-• Play on Apple TV: pair your Apple TV once in Settings, then start any title on it from your iPhone or iPad. It wakes up, opens SweetFin and resumes where you left off
+TITLE PAGES
+• Shows now tell you whether they're still airing or have ended, right under Play
+• Every movie shows its runtime, in a shorter format (1 hr 42 min)
 
-WATCHPARTY
-• A lighter invitation banner: tap the check to join, swipe up to decline
-
-HOME
-• A newly released episode brings its show back to the top of Continue Watching
-• My Watchlist updates as soon as you add or remove a title
-
-ALSO
-• Seerr support
-• SweetFin lets you know when a new version is available
-• Plus many fixes.
+FIXES
+• The ⋯ menu is back on show pages, on iPhone, iPad and Apple TV
+• Better VoiceOver reading and large text support on title pages
+• Plus a few other fixes.
